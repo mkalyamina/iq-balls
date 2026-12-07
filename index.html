@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>Puffit: Logic Puzzle</title>
+<title>Puffit: Logic Puzzle (beta)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -284,6 +284,8 @@ html,body{background:#000}
   .ad{padding-top:calc(20px + env(safe-area-inset-top))}
 }
 body{-webkit-touch-callout:none}
+.beta{font-style:normal;font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#1a1a1d;background:#9BC21C;border-radius:6px;padding:1px 5px;margin-left:6px;vertical-align:2px}
+.logo .beta{font-size:12px;vertical-align:middle;position:relative;top:-14px}
 </style>
 </head>
 <body>
@@ -293,7 +295,7 @@ body{-webkit-touch-callout:none}
   <!-- HOME -->
   <section class="screen on" id="home">
     <div class="homehead"><div></div><button class="wallet" data-shop>🎈 <span class="wcnt">50</span><span class="plus">+</span></button></div>
-    <div class="logo"><h1 class="puff"><span style="color:#9BC21C">P</span><span style="color:#F2A01C">u</span><span style="color:#E5372E">f</span><span style="color:#FF5DB1">f</span><span style="color:#7A2E8E">i</span><span style="color:#1E9BE8">t</span></h1><p>Logic Puzzle</p></div>
+    <div class="logo"><h1 class="puff"><span style="color:#9BC21C">P</span><span style="color:#F2A01C">u</span><span style="color:#E5372E">f</span><span style="color:#FF5DB1">f</span><span style="color:#7A2E8E">i</span><span style="color:#1E9BE8">t</span></h1><p>Logic Puzzle <i class="beta" style="top:0">beta</i></p></div>
     <div class="homemid">
       <svg id="heroSvg" style="height:min(46vh,380px);background:#2A2A2E;border-radius:18px;padding:8px;box-shadow:0 6px 0 #0d0d0f"></svg>
     </div>
@@ -301,7 +303,7 @@ body{-webkit-touch-callout:none}
       <button class="bigbtn green" id="btnPlay">Play</button>
       <button class="ghostbtn" id="btnMap">Level map</button>
       <button class="ghostbtn" id="btnRules">How to play</button>
-      <button class="ghostbtn" onclick="location.href='new.html'">🧪 New pieces (test)</button>
+      
       <div class="viewsw" id="viewSw"><button data-v="balloons">🎈 Balloons</button><button data-v="fruits">🍓 Fruits</button></div>
       <div class="pickrow"><button class="boardpick" id="boardPick">Board: <b id="boardName">Holes</b> ›</button><button class="boardpick" id="soundPick">Sound: <b id="soundName">Bubble wrap</b> ›</button></div>
       <div class="stats" id="homeStats"></div>
@@ -318,7 +320,7 @@ body{-webkit-touch-callout:none}
   <section class="screen" id="game">
     <div class="topbar">
       <button class="iconbtn" id="gBack">‹</button>
-      <div class="title"><div class="brand">Puffit<span> · Logic Puzzle</span></div><div id="gTitle">Level 1</div></div>
+      <div class="title"><div class="brand">Puffit<span> · Logic Puzzle</span><i class="beta">beta</i></div><div id="gTitle">Level 1</div></div>
       <button class="mbtn" id="gMascot" title="Help" style="font-size:24px"><span id="gMascotSvg">💡</span><span class="cnt wcnt">3</span></button>
     </div>
     <div class="hintbar" id="hintBar"><span>💡 Pick a piece — I’ll show where it goes</span><button id="hintCancel">Cancel</button></div>
@@ -339,7 +341,7 @@ body{-webkit-touch-callout:none}
   <section class="screen" id="rules">
     <div class="topbar"><button class="iconbtn" data-go="home">‹</button><div class="title">How to play</div></div>
     <div style="overflow:auto;flex:1">
-      <div class="rule"><div class="n">1</div><p>Some <b>see-through</b> pieces are already on the board — they’re locked and can’t be moved. Your pieces are glossy.</p></div>
+      <div class="rule"><div class="n">1</div><p>Every level has its own <b>board shape</b>. Fill the whole board with the pieces on the right — each piece is used exactly once.</p></div>
       <div class="rule"><div class="n">2</div><p>Drag the remaining pieces onto the board. Tap a piece below to select it, tap again to rotate. The <b>↻</b> and <b>⇋</b> buttons rotate and flip.</p></div>
       <div class="rule"><div class="n">3</div><p>Tap one of your pieces on the board to send it back down.</p></div>
       <div class="rule"><div class="n">4</div><p>Fill all 55 holes. There’s no time limit. No hints = 3 stars.</p></div>
@@ -465,15 +467,14 @@ body{-webkit-touch-callout:none}
 </div>
 
 <script>
-const DATA = {"W": 11, "H": 5, "PIECES": [{"id": "lime", "color": "#9ACD32", "cells": [[0, 0], [0, 1], [0, 2], [1, 0], [1, 2]]}, {"id": "orange", "color": "#FF8A1F", "cells": [[0, 1], [1, 0], [1, 1], [2, 1], [2, 2]]}, {"id": "mint", "color": "#7EE0C3", "cells": [[0, 0], [0, 1], [0, 2], [1, 1], [1, 2]]}, {"id": "yellow", "color": "#FFC61A", "cells": [[0, 1], [1, 0], [1, 1], [1, 2], [1, 3]]}, {"id": "navy", "color": "#2B3BA8", "cells": [[0, 0], [0, 1], [1, 0], [2, 0]]}, {"id": "purple", "color": "#6A2C91", "cells": [[0, 1], [0, 2], [1, 0], [1, 1], [2, 0]]}, {"id": "pink", "color": "#FF5DB1", "cells": [[0, 1], [1, 0], [1, 1], [2, 0], [3, 0]]}, {"id": "wine", "color": "#B0153A", "cells": [[0, 1], [1, 0], [1, 1], [2, 0]]}, {"id": "sky", "color": "#1E9BE8", "cells": [[0, 2], [1, 2], [2, 0], [2, 1], [2, 2]]}, {"id": "red", "color": "#F2262E", "cells": [[0, 0], [1, 0], [1, 1], [1, 2], [1, 3]]}, {"id": "teal", "color": "#14A39A", "cells": [[0, 0], [0, 1], [0, 2], [1, 1]]}, {"id": "ice", "color": "#7FD3F0", "cells": [[0, 1], [1, 0], [1, 1]]}], "CATS": [{"id": "starter", "name": "Starter"}, {"id": "junior", "name": "Junior"}, {"id": "expert", "name": "Expert"}, {"id": "master", "name": "Master"}, {"id": "wizard", "name": "Wizard"}], "levels": [{"n": 1, "cat": "starter", "placed": [1, 2, 3, 4, 6, 7, 8, 10, 11], "solution": "6,3,3,3,3,1,4,4,4,9,9,6,6,10,3,1,1,4,0,0,0,9,8,6,10,10,7,1,1,0,5,0,9,8,6,10,11,7,7,2,2,5,5,9,8,8,8,11,11,7,2,2,2,5,5", "unique": true}, {"n": 2, "cat": "starter", "placed": [0, 2, 3, 4, 5, 6, 7, 9, 11], "solution": "4,4,7,6,3,3,3,3,0,0,0,4,7,7,6,9,9,3,1,0,10,0,4,7,5,6,6,9,1,1,10,10,8,2,2,5,5,6,9,11,1,1,10,8,2,2,2,5,5,9,11,11,8,8,8", "unique": true}, {"n": 3, "cat": "starter", "placed": [0, 1, 3, 4, 5, 6, 9, 10, 11], "solution": "11,3,3,3,3,6,10,10,10,7,7,11,11,3,5,1,6,6,10,7,7,2,0,0,5,5,1,1,6,4,8,2,2,0,5,5,1,1,9,6,4,8,2,2,0,0,9,9,9,9,4,4,8,8,8", "unique": true}, {"n": 4, "cat": "starter", "placed": [0, 1, 3, 5, 7, 8, 9, 10, 11], "solution": "10,10,10,5,3,0,0,1,1,6,4,8,10,5,5,3,0,1,1,6,6,4,8,5,5,3,3,0,0,1,6,4,4,8,8,8,9,3,7,7,11,6,2,2,9,9,9,9,7,7,11,11,2,2,2", "unique": true}, {"n": 5, "cat": "starter", "placed": [0, 1, 2, 3, 6, 7, 8, 9, 11], "solution": "7,7,2,2,2,6,9,9,8,8,8,10,7,7,2,2,6,9,0,0,0,8,10,10,5,4,6,6,9,0,1,0,8,10,5,5,4,6,3,9,1,1,11,11,5,5,4,4,3,3,3,3,1,1,11", "unique": true}, {"n": 6, "cat": "starter", "placed": [0, 1, 2, 3, 4, 5, 7, 8, 10], "solution": "0,0,3,8,8,8,4,4,5,5,10,0,3,3,3,3,8,4,5,5,10,10,0,0,6,6,6,8,4,5,1,7,10,9,6,6,11,11,2,2,1,1,7,7,9,9,9,9,11,2,2,2,1,1,7", "unique": true}, {"n": 7, "cat": "starter", "placed": [1, 2, 4, 5, 6, 8, 9, 10, 11], "solution": "2,2,10,10,10,1,6,6,8,8,8,2,2,2,10,1,1,1,6,6,6,8,0,0,0,7,4,4,1,11,5,5,8,0,3,0,7,7,4,9,11,11,5,5,3,3,3,3,7,4,9,9,9,9,5", "unique": true}, {"n": 8, "cat": "starter", "placed": [0, 2, 4, 5, 6, 7, 8, 9, 10], "solution": "0,0,0,6,4,4,8,8,8,7,7,0,1,0,6,6,4,8,5,7,7,10,1,1,1,11,6,4,8,5,5,10,10,1,3,11,11,6,2,2,9,5,5,10,3,3,3,3,2,2,2,9,9,9,9", "unique": true}, {"n": 9, "cat": "starter", "placed": [3, 4, 5, 6, 7, 8, 10, 11], "solution": "8,8,8,11,10,10,10,9,9,9,9,8,6,5,11,11,10,7,7,1,1,9,8,6,5,5,4,4,2,7,7,1,1,6,6,3,5,5,4,2,2,0,1,0,6,3,3,3,3,4,2,2,0,0,0", "unique": true}, {"n": 10, "cat": "starter", "placed": [1, 3, 4, 6, 7, 9, 10, 11], "solution": "3,6,9,9,11,11,0,0,0,2,2,3,6,6,9,11,7,0,5,0,2,2,3,3,6,9,1,7,7,5,5,2,8,3,10,6,9,1,1,7,4,5,5,8,10,10,10,1,1,4,4,4,8,8,8", "unique": true}, {"n": 11, "cat": "starter", "placed": [0, 1, 3, 4, 5, 7, 9, 11], "solution": "3,3,3,3,4,4,7,7,8,8,8,1,3,9,9,4,7,7,2,2,6,8,1,1,1,9,4,5,5,2,2,6,8,0,1,0,9,5,5,11,2,10,6,6,0,0,0,9,5,11,11,10,10,10,6", "unique": true}, {"n": 12, "cat": "starter", "placed": [0, 2, 4, 6, 7, 8, 10, 11], "solution": "2,2,2,8,8,8,4,4,4,6,6,3,2,2,5,5,8,4,6,6,6,7,3,3,5,5,1,8,10,10,10,7,7,3,9,5,1,1,1,11,10,0,7,0,3,9,9,9,9,1,11,11,0,0,0", "unique": true}, {"n": 13, "cat": "junior", "placed": [0, 1, 2, 6, 7, 9, 10, 11], "solution": "0,0,7,7,10,10,10,2,2,2,3,0,7,7,1,1,10,4,4,2,2,3,0,0,6,6,1,1,8,4,5,3,3,6,6,6,9,1,11,8,4,5,5,3,9,9,9,9,11,11,8,8,8,5,5", "unique": true}, {"n": 14, "cat": "junior", "placed": [0, 1, 2, 5, 7, 8, 10, 11], "solution": "2,2,10,0,0,8,8,8,3,9,9,2,2,10,10,0,8,3,3,3,3,9,2,5,10,0,0,8,1,4,4,4,9,11,5,5,7,7,1,1,6,6,4,9,11,11,5,5,7,7,1,1,6,6,6", "unique": true}, {"n": 15, "cat": "junior", "placed": [0, 1, 3, 6, 8, 9, 10, 11], "solution": "1,1,0,0,3,11,11,5,5,4,4,8,1,1,0,3,11,6,7,5,5,4,8,1,0,0,3,3,6,7,7,5,4,8,8,8,9,3,10,6,6,7,2,2,9,9,9,9,10,10,10,6,2,2,2", "unique": true}, {"n": 16, "cat": "junior", "placed": [3, 4, 5, 6, 8, 9, 10, 11], "solution": "6,9,9,3,11,10,10,10,1,0,0,6,6,9,3,11,11,10,1,1,1,0,8,6,9,3,3,5,4,1,7,0,0,8,6,9,3,5,5,4,7,7,2,2,8,8,8,5,5,4,4,7,2,2,2", "unique": true}, {"n": 17, "cat": "junior", "placed": [0, 4, 5, 6, 7, 9, 10], "solution": "7,7,6,6,6,4,4,0,0,1,1,10,7,7,9,6,6,4,0,1,1,3,10,10,5,9,8,11,4,0,0,1,3,10,5,5,9,8,11,11,2,2,3,3,5,5,9,9,8,8,8,2,2,2,3", "unique": true}, {"n": 18, "cat": "junior", "placed": [2, 3, 5, 6, 8, 9, 10], "solution": "6,10,10,10,5,3,3,3,3,9,9,6,6,10,5,5,1,1,3,11,11,9,8,6,5,5,1,1,4,0,0,11,9,8,6,2,2,2,1,4,0,7,7,9,8,8,8,2,2,4,4,0,0,7,7", "unique": true}, {"n": 19, "cat": "junior", "placed": [0, 2, 4, 5, 6, 7, 8], "solution": "0,0,0,2,2,2,4,4,5,5,6,0,1,0,3,2,2,4,5,5,6,6,1,1,3,3,3,3,4,5,7,6,8,9,1,1,10,10,10,11,7,7,6,8,9,9,9,9,10,11,11,7,8,8,8", "unique": true}, {"n": 20, "cat": "junior", "placed": [0, 2, 3, 7, 8, 10, 11], "solution": "10,3,3,3,3,8,8,8,0,0,0,10,10,1,3,4,4,4,8,0,11,0,10,1,1,1,5,5,4,8,7,11,11,9,1,6,6,6,5,5,7,7,2,2,9,9,9,9,6,6,5,7,2,2,2", "unique": true}, {"n": 21, "cat": "junior", "placed": [0, 3, 5, 6, 10, 11], "solution": "3,5,11,11,0,0,0,2,2,2,7,3,5,5,11,0,4,0,2,2,7,7,3,3,5,5,1,4,6,6,6,7,8,3,10,1,1,1,4,4,9,6,6,8,10,10,10,1,9,9,9,9,8,8,8", "unique": true}, {"n": 22, "cat": "junior", "placed": [0, 2, 5, 7, 9, 11], "solution": "0,0,5,5,9,9,9,9,8,8,8,0,7,7,5,5,6,10,9,8,4,4,0,0,7,7,5,6,10,10,8,1,4,2,2,2,11,6,6,10,3,1,1,4,2,2,11,11,6,3,3,3,3,1,1", "unique": true}, {"n": 23, "cat": "junior", "placed": [0, 3, 7, 8, 10, 11], "solution": "8,8,8,10,11,11,7,3,3,3,3,8,9,10,10,10,11,7,7,0,3,0,8,9,9,9,9,1,5,7,0,0,0,4,6,6,6,1,1,5,5,2,2,2,4,4,4,6,6,1,1,5,5,2,2", "unique": true}, {"n": 24, "cat": "junior", "placed": [1, 3, 4, 6, 7, 8], "solution": "7,6,6,4,4,4,3,3,3,3,11,7,7,6,6,6,4,9,5,3,11,11,8,7,1,9,9,9,9,5,5,0,0,8,1,1,1,2,2,2,10,5,5,0,8,8,8,1,2,2,10,10,10,0,0", "unique": true}, {"n": 25, "cat": "expert", "placed": [2, 3, 5, 6, 11], "solution": "6,11,11,5,5,3,3,3,3,2,2,6,11,0,0,5,5,3,1,2,2,2,6,6,0,7,7,5,8,1,1,1,10,9,6,0,0,7,7,8,4,1,10,10,9,9,9,9,8,8,8,4,4,4,10", "unique": true}, {"n": 26, "cat": "expert", "placed": [2, 3, 5, 7, 11], "solution": "3,3,3,3,5,5,2,11,11,4,4,7,7,3,5,5,2,2,9,11,10,4,8,7,7,5,1,2,2,9,10,10,4,8,6,6,6,1,1,1,9,0,10,0,8,8,8,6,6,1,9,9,0,0,0", "unique": true}, {"n": 27, "cat": "expert", "placed": [3, 6, 7, 10, 11], "solution": "7,6,6,3,3,3,3,9,9,9,9,7,7,6,6,6,3,11,11,5,2,9,10,7,1,0,0,8,11,5,5,2,2,10,10,1,1,0,8,5,5,4,2,2,10,1,1,0,0,8,8,8,4,4,4", "unique": true}, {"n": 28, "cat": "expert", "placed": [2, 4, 6, 7, 11], "solution": "7,11,11,4,4,4,6,6,8,8,8,7,7,11,4,6,6,6,5,8,9,9,2,7,0,0,1,1,5,5,8,10,9,2,2,0,1,1,5,5,3,10,10,9,2,2,0,0,1,3,3,3,3,10,9", "unique": true}, {"n": 29, "cat": "expert", "placed": [0, 6, 10, 11], "solution": "11,11,0,0,0,2,2,2,1,1,7,5,11,0,10,0,2,2,1,1,7,7,5,5,10,10,10,6,6,6,1,7,8,4,5,5,9,6,6,3,3,3,3,8,4,4,4,9,9,9,9,3,8,8,8", "unique": true}, {"n": 30, "cat": "expert", "placed": [2, 8, 10, 11], "solution": "8,8,8,11,11,2,2,2,6,9,9,8,4,4,4,11,2,2,10,6,6,9,8,5,5,4,1,0,0,10,10,6,9,5,5,7,7,1,1,0,10,3,6,9,5,7,7,1,1,0,0,3,3,3,3", "unique": true}, {"n": 31, "cat": "master", "placed": [0, 3, 5, 8], "solution": "3,3,3,3,0,0,8,8,8,4,4,2,2,3,5,5,0,11,11,8,6,4,2,2,5,5,0,0,11,1,8,6,4,9,2,5,7,7,1,1,1,10,6,6,9,9,9,9,7,7,1,10,10,10,6", "unique": true}, {"n": 32, "cat": "master", "placed": [2, 3, 7, 11], "solution": "2,2,3,3,3,3,11,11,6,6,6,2,2,2,3,7,7,11,6,6,5,5,0,0,1,1,4,7,7,8,5,5,10,0,1,1,9,4,4,4,8,5,10,10,0,0,1,9,9,9,9,8,8,8,10", "unique": true}, {"n": 33, "cat": "master", "placed": [2, 4, 7], "solution": "2,2,2,7,10,10,10,9,9,9,9,2,2,1,7,7,10,3,3,3,3,9,1,1,1,8,7,4,4,4,3,5,5,0,1,0,8,6,6,6,4,5,5,11,0,0,0,8,8,8,6,6,5,11,11", "unique": true}, {"n": 34, "cat": "master", "placed": [2, 4, 9], "solution": "4,4,4,9,9,9,9,10,10,10,7,0,0,4,6,6,2,9,5,10,7,7,0,6,6,6,1,2,2,5,5,7,8,0,0,3,1,1,2,2,11,5,5,8,3,3,3,3,1,1,11,11,8,8,8", "unique": true}, {"n": 35, "cat": "master", "placed": [0, 2, 4], "solution": "2,2,0,0,0,11,11,1,7,9,9,2,2,0,8,0,11,1,1,7,7,9,2,5,5,8,4,4,4,1,1,7,9,5,5,3,8,8,8,4,6,6,10,9,5,3,3,3,3,6,6,6,10,10,10", "unique": true}, {"n": 36, "cat": "master", "placed": [2, 6, 10], "solution": "6,6,6,10,10,10,5,5,0,0,0,11,11,6,6,10,5,5,1,0,8,0,11,7,2,2,2,5,1,1,1,8,4,7,7,3,2,2,9,1,8,8,8,4,7,3,3,3,3,9,9,9,9,4,4", "unique": true}, {"n": 37, "cat": "wizard", "placed": [4, 9], "solution": "4,8,8,8,0,0,1,1,7,2,2,4,4,4,8,0,1,1,7,7,2,2,11,11,9,8,0,0,1,7,5,5,2,11,3,9,9,9,9,6,6,10,5,5,3,3,3,3,6,6,6,10,10,10,5", "unique": true}, {"n": 38, "cat": "wizard", "placed": [3, 4], "solution": "4,2,2,2,6,6,6,1,8,8,8,4,2,2,6,6,0,0,1,1,1,8,4,4,3,3,3,3,0,5,1,7,8,11,11,10,3,9,0,0,5,5,7,7,11,10,10,10,9,9,9,9,5,5,7", "unique": true}, {"n": 39, "cat": "wizard", "placed": [4, 9], "solution": "4,4,4,2,2,2,7,7,8,8,8,11,11,4,2,2,5,5,7,7,10,8,11,1,9,9,9,9,5,5,10,10,8,1,1,1,6,6,9,3,5,0,10,0,1,6,6,6,3,3,3,3,0,0,0", "unique": true}, {"n": 40, "cat": "wizard", "placed": [2, 3], "solution": "2,10,10,10,6,6,6,1,8,8,8,2,2,10,6,6,1,1,1,0,0,8,2,2,3,3,3,3,1,5,5,0,8,11,11,7,7,3,4,5,5,0,0,9,11,7,7,4,4,4,5,9,9,9,9", "unique": true}]};
+const DATA = {"W": 5, "H": 11, "PIECES": [{"id": "lime", "color": "#9ACD32", "cells": [[0, 0], [0, 1], [1, 1], [1, 2], [2, 1]]}, {"id": "orange", "color": "#FF8A1F", "cells": [[0, 0], [0, 1], [0, 2], [1, 1], [2, 1]]}, {"id": "mint", "color": "#7EE0C3", "cells": [[0, 0], [0, 1], [0, 2]]}, {"id": "yellow", "color": "#FFC61A", "cells": [[0, 0], [0, 1], [0, 2], [0, 3], [1, 0]]}, {"id": "navy", "color": "#2B3BA8", "cells": [[0, 0], [0, 1], [0, 2], [1, 0]]}, {"id": "purple", "color": "#6A2C91", "cells": [[0, 0], [0, 1], [0, 2], [1, 2], [1, 3]]}, {"id": "pink", "color": "#FF5DB1", "cells": [[0, 0], [0, 1], [1, 1], [2, 1], [2, 2]]}, {"id": "wine", "color": "#B0153A", "cells": [[0, 0], [0, 1], [1, 1], [1, 2]]}, {"id": "sky", "color": "#1E9BE8", "cells": [[0, 0], [0, 1], [0, 2], [1, 0], [1, 2], [1, 3]]}, {"id": "red", "color": "#F2262E", "cells": [[0, 0], [0, 1], [1, 1], [1, 2], [2, 1], [3, 1]]}, {"id": "teal", "color": "#14A39A", "cells": [[0, 0], [0, 1], [0, 2], [1, 1]]}, {"id": "ice", "color": "#7FD3F0", "cells": [[0, 0], [0, 1], [1, 0]]}], "CATS": [{"id": "starter", "name": "Starter"}, {"id": "junior", "name": "Junior"}, {"id": "expert", "name": "Expert"}, {"id": "master", "name": "Master"}, {"id": "wizard", "name": "Wizard"}], "levels": [{"n": 1, "cat": "starter", "w": 3, "h": 5, "pieces": [4, 8, 11], "placed": [], "solution": "4,4,4,4,8,8,11,11,8,11,8,8,-2,8,-2", "unique": true, "traps": 12}, {"n": 2, "cat": "starter", "w": 3, "h": 4, "pieces": [3, 10, 11], "placed": [], "solution": "10,3,3,10,10,3,10,11,3,11,11,3", "unique": true, "traps": 16}, {"n": 3, "cat": "starter", "w": 3, "h": 4, "pieces": [1, 2, 4], "placed": [], "solution": "2,4,4,2,1,4,2,1,4,1,1,1", "unique": true, "traps": 28}, {"n": 4, "cat": "starter", "w": 3, "h": 4, "pieces": [2, 3, 4], "placed": [], "solution": "2,3,3,2,4,3,2,4,3,4,4,3", "unique": true, "traps": 36}, {"n": 5, "cat": "starter", "w": 3, "h": 6, "pieces": [2, 3, 4, 9], "placed": [], "solution": "3,3,2,3,9,2,3,9,2,3,9,9,9,9,4,4,4,4", "unique": true, "traps": 84}, {"n": 6, "cat": "starter", "w": 3, "h": 5, "pieces": [0, 2, 4, 11], "placed": [], "solution": "11,11,2,11,0,2,0,0,2,4,0,0,4,4,4", "unique": true, "traps": 136}, {"n": 7, "cat": "starter", "w": 4, "h": 4, "pieces": [2, 4, 9, 11], "placed": [], "solution": "11,11,9,2,4,11,9,2,4,9,9,2,4,4,9,9", "unique": true, "traps": 152}, {"n": 8, "cat": "starter", "w": 4, "h": 4, "pieces": [0, 2, 3, 11], "placed": [], "solution": "2,2,2,0,11,0,0,0,11,11,0,3,3,3,3,3", "unique": true, "traps": 152}, {"n": 9, "cat": "starter", "w": 4, "h": 4, "pieces": [2, 3, 4, 10], "placed": [], "solution": "3,3,10,2,3,10,10,2,3,4,10,2,3,4,4,4", "unique": true, "traps": 200}, {"n": 10, "cat": "starter", "w": 3, "h": 5, "pieces": [2, 3, 4, 11], "placed": [], "solution": "4,4,2,3,4,2,3,4,2,3,11,11,3,3,11", "unique": true, "traps": 244}, {"n": 11, "cat": "junior", "w": 3, "h": 8, "pieces": [3, 4, 7, 10, 11], "placed": [], "solution": "-2,7,-2,7,7,3,7,11,3,11,11,3,4,3,3,4,4,4,10,10,10,-2,10,-2", "unique": true, "traps": 288}, {"n": 12, "cat": "junior", "w": 4, "h": 5, "pieces": [0, 4, 7, 10, 11], "placed": [], "solution": "10,4,4,4,10,10,0,4,10,0,0,0,11,7,7,0,11,11,7,7", "unique": true, "traps": 312}, {"n": 13, "cat": "junior", "w": 4, "h": 6, "pieces": [0, 3, 4, 8, 10], "placed": [], "solution": "3,3,3,3,3,8,8,8,8,8,0,8,0,0,0,10,4,0,10,10,4,4,4,10", "unique": true, "traps": 336}, {"n": 14, "cat": "junior", "w": 5, "h": 5, "pieces": [5, 6, 7, 10, 11], "placed": [], "solution": "-2,11,11,10,-2,6,11,10,10,5,6,6,6,10,5,7,7,6,5,5,-2,7,7,5,-2", "unique": true, "traps": 336}, {"n": 15, "cat": "junior", "w": 3, "h": 7, "pieces": [1, 2, 4, 10, 11], "placed": [], "solution": "4,4,4,2,10,4,2,10,10,2,10,1,1,1,1,11,11,1,-2,11,-2", "unique": true, "traps": 364}, {"n": 16, "cat": "junior", "w": 4, "h": 5, "pieces": [0, 2, 3, 10, 11], "placed": [], "solution": "11,11,0,0,11,0,0,3,2,10,0,3,2,10,10,3,2,10,3,3", "unique": true, "traps": 584}, {"n": 17, "cat": "junior", "w": 3, "h": 9, "pieces": [1, 2, 4, 8, 10, 11], "placed": [], "solution": "-2,8,-2,8,8,11,8,11,11,8,8,1,1,1,1,2,10,1,2,10,10,2,10,4,4,4,4", "unique": true, "traps": 816}, {"n": 18, "cat": "junior", "w": 5, "h": 5, "pieces": [1, 2, 3, 6, 7, 11], "placed": [], "solution": "3,3,3,3,1,3,11,1,1,1,11,11,6,7,1,6,6,6,7,7,6,2,2,2,7", "unique": true, "traps": 840}, {"n": 19, "cat": "junior", "w": 5, "h": 6, "pieces": [2, 3, 4, 7, 9, 10], "placed": [], "solution": "-2,4,4,4,-2,3,4,7,9,2,3,7,7,9,2,3,7,9,9,2,3,3,10,9,9,-2,10,10,10,-2", "unique": true, "traps": 848}, {"n": 20, "cat": "junior", "w": 5, "h": 5, "pieces": [1, 2, 4, 9, 10, 11], "placed": [], "solution": "11,11,4,4,4,1,11,4,9,2,1,1,1,9,2,1,10,9,9,2,10,10,10,9,9", "unique": true, "traps": 928}, {"n": 21, "cat": "junior", "w": 4, "h": 6, "pieces": [2, 4, 5, 6, 10, 11], "placed": [], "solution": "6,2,2,2,6,6,6,5,11,11,6,5,10,11,5,5,10,10,5,4,10,4,4,4", "unique": true, "traps": 1204}, {"n": 22, "cat": "junior", "w": 5, "h": 5, "pieces": [0, 2, 4, 9, 10, 11], "placed": [], "solution": "11,11,4,4,4,11,0,4,9,2,0,0,0,9,2,0,10,9,9,2,10,10,10,9,9", "unique": true, "traps": 1248}, {"n": 23, "cat": "expert", "w": 5, "h": 8, "pieces": [0, 2, 3, 4, 5, 8, 10], "placed": [], "solution": "-2,2,2,2,-2,-2,3,3,10,-2,8,8,3,10,10,-2,8,3,10,-2,8,8,3,0,4,8,0,0,0,4,5,5,0,4,4,-2,5,5,5,-2", "unique": true, "traps": 1486}, {"n": 24, "cat": "expert", "w": 4, "h": 8, "pieces": [0, 1, 2, 4, 9, 10, 11], "placed": [], "solution": "-2,9,9,-2,11,11,9,9,10,11,9,4,10,10,9,4,10,0,4,4,0,0,0,1,0,1,1,1,2,2,2,1", "unique": true, "traps": 1522}, {"n": 25, "cat": "expert", "w": 5, "h": 7, "pieces": [0, 1, 3, 4, 8, 9, 10], "placed": [], "solution": "3,3,3,3,1,3,9,1,1,1,9,9,9,9,1,9,8,0,4,4,8,8,0,0,4,8,0,0,10,4,8,8,10,10,10", "unique": true, "traps": 1792}, {"n": 26, "cat": "expert", "w": 5, "h": 6, "pieces": [1, 2, 4, 6, 7, 9, 11], "placed": [], "solution": "4,4,1,1,1,4,6,6,1,2,4,6,9,1,2,6,6,9,7,2,11,9,9,7,7,11,11,9,9,7", "unique": true, "traps": 1880}, {"n": 27, "cat": "expert", "w": 5, "h": 6, "pieces": [0, 2, 4, 6, 9, 10, 11], "placed": [], "solution": "11,11,0,4,4,11,0,0,0,4,2,9,6,0,4,2,9,6,6,6,2,9,9,10,6,9,9,10,10,10", "unique": true, "traps": 2316}, {"n": 28, "cat": "expert", "w": 4, "h": 8, "pieces": [1, 3, 4, 5, 7, 9, 11], "placed": [], "solution": "4,4,4,1,4,1,1,1,5,5,5,1,9,9,5,5,3,9,9,7,3,9,7,7,3,9,7,11,3,3,11,11", "unique": true, "traps": 2892}, {"n": 29, "cat": "expert", "w": 4, "h": 9, "pieces": [1, 2, 3, 4, 7, 9, 10, 11], "placed": [], "solution": "11,11,4,4,-2,11,4,-2,3,3,4,1,3,1,1,1,3,9,9,1,3,7,9,9,7,7,9,2,7,10,9,2,10,10,10,2", "unique": true, "traps": 2590}, {"n": 30, "cat": "expert", "w": 4, "h": 9, "pieces": [0, 2, 3, 5, 6, 9, 10, 11], "placed": [], "solution": "2,2,2,0,10,0,0,0,10,10,0,6,10,6,6,6,5,6,9,9,5,9,9,3,5,5,9,3,11,5,9,3,11,11,3,3", "unique": true, "traps": 2708}, {"n": 31, "cat": "master", "w": 4, "h": 10, "pieces": [0, 1, 2, 7, 8, 9, 10, 11], "placed": [], "solution": "-2,7,7,-2,9,9,7,7,2,9,9,10,2,9,10,10,2,9,0,10,1,0,0,0,1,1,1,0,1,8,8,8,8,8,11,8,-2,11,11,-2", "unique": true, "traps": 2916}, {"n": 32, "cat": "master", "w": 5, "h": 7, "pieces": [0, 1, 2, 4, 6, 9, 10, 11], "placed": [], "solution": "11,11,4,4,4,6,11,0,0,4,6,6,6,0,0,2,9,6,0,1,2,9,1,1,1,2,9,9,10,1,9,9,10,10,10", "unique": true, "traps": 4436}, {"n": 33, "cat": "master", "w": 5, "h": 8, "pieces": [0, 2, 4, 6, 7, 9, 10, 11], "placed": [], "solution": "-2,11,-2,0,-2,2,11,11,0,0,2,9,0,0,6,2,9,6,6,6,9,9,6,4,4,7,9,9,10,4,7,7,10,10,4,-2,7,-2,10,-2", "unique": true, "traps": 5748}, {"n": 34, "cat": "master", "w": 5, "h": 7, "pieces": [0, 2, 4, 5, 6, 7, 9, 11], "placed": [], "solution": "9,9,4,4,4,2,9,9,0,4,2,9,0,0,0,2,9,6,5,0,6,6,6,5,5,6,7,7,11,5,7,7,11,11,5", "unique": true, "traps": 9164}, {"n": 35, "cat": "master", "w": 5, "h": 10, "pieces": [0, 2, 3, 4, 5, 6, 7, 9, 11], "placed": [], "solution": "-2,5,-2,0,-2,-2,5,0,0,-2,5,5,9,0,0,5,9,9,9,9,-2,9,6,6,-2,3,3,6,4,4,3,6,6,7,4,3,2,7,7,4,3,2,7,11,11,-2,2,-2,11,-2", "unique": true, "traps": 3624}, {"n": 36, "cat": "wizard", "w": 5, "h": 9, "pieces": [1, 2, 3, 4, 6, 7, 9, 10, 11], "placed": [], "solution": "-2,11,-2,3,-2,11,11,6,3,2,6,6,6,3,2,6,9,3,3,2,9,9,9,9,1,9,4,1,1,1,7,4,4,4,1,7,7,10,10,10,-2,7,-2,10,-2", "unique": true, "traps": 4120}, {"n": 37, "cat": "wizard", "w": 4, "h": 11, "pieces": [0, 1, 2, 3, 4, 5, 6, 8, 10], "placed": [], "solution": "8,8,3,3,-2,8,3,-2,8,8,3,4,8,5,3,4,5,5,4,4,5,6,6,10,5,6,10,10,6,6,0,10,1,0,0,0,1,1,1,0,1,2,2,2", "unique": true, "traps": 4266}, {"n": 38, "cat": "wizard", "w": 4, "h": 11, "pieces": [0, 1, 3, 4, 6, 7, 8, 9, 10], "placed": [], "solution": "10,1,1,1,10,10,1,3,10,0,1,3,0,0,0,3,0,9,3,3,9,9,9,9,9,8,8,8,8,8,6,8,6,6,6,4,6,7,7,4,7,7,4,4", "unique": true, "traps": 5660}, {"n": 39, "cat": "wizard", "w": 4, "h": 11, "pieces": [0, 1, 2, 3, 4, 6, 9, 10, 11], "placed": [], "solution": "-2,0,0,-2,3,3,0,0,3,9,0,10,3,9,10,10,3,9,9,10,9,9,1,2,1,1,1,2,4,6,1,2,4,6,6,6,4,4,11,6,-2,11,11,-2", "unique": true, "traps": 7220}, {"n": 40, "cat": "wizard", "w": 5, "h": 11, "pieces": [0, 1, 2, 3, 4, 5, 6, 8, 9, 11], "placed": [], "solution": "-2,4,-2,0,-2,2,4,0,0,0,2,4,4,9,0,2,9,9,9,9,8,8,6,6,9,-2,8,1,6,-2,8,8,1,6,6,8,1,1,1,5,3,3,3,3,5,3,11,11,5,5,-2,11,-2,5,-2", "unique": true, "traps": 3912}]};
 const {PIECES,CATS,levels:LEVELS} = DATA;
 // тёмные цвета делаем чуть светлее для тёмного фона
 Object.assign(PIECES[4],{color:'#3A50D9'});Object.assign(PIECES[5],{color:'#8E3BC4'});Object.assign(PIECES[7],{color:'#D2244F'});
 // Поле в портрете: 5 столбцов × 11 строк. Уровни из книжки (11×5) поворачиваем на 90° по часовой —
 // как на страницах ответов в книжке (поворот, не зеркало).
-const W=DATA.H, H=DATA.W;
-LEVELS.forEach(L=>{const o=L.solution.split(',').map(Number);const t=new Array(W*H);
-  for(let r=0;r<DATA.H;r++)for(let c=0;c<DATA.W;c++)t[c*W+(W-1-r)]=o[r*DATA.W+c];L.solution=t.join(',')});
+// Версия 5: у каждого уровня своё поле (L.w × L.h), клетки вне поля = -2. Закреплённых фигур нет.
+let W=5, H=11; let VOID=null;
 const CAT_HEX={starter:'#9BC21C',junior:'#F2A01C',expert:'#E5372E',master:'#7A2E8E',wizard:'#2747A8'};
 const CAT_DARK={starter:'#6E8C0E',junior:'#B9740B',expert:'#A8231B',master:'#521C60',wizard:'#182F78'};
 const TIME_LIMIT={starter:120,junior:180,expert:240,master:300,wizard:360}; // сек
@@ -482,8 +483,8 @@ const NS='http://www.w3.org/2000/svg';
 
 /* ---------- storage ---------- */
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let S0=store.get('balls.v2',null)||{done:{},skipped:{},hints:3,streak:0,noads:false};
-const save=()=>store.set('balls.v2',S0);
+let S0=store.get('balls.newpieces.ver5',null)||{done:{},skipped:{},hints:3,streak:0,noads:false};
+const save=()=>store.set('balls.newpieces.ver5',S0);
 if(S0.balls==null){S0.balls=20+(S0.hints||0)*10;save()}
 
 /* ---------- геометрия ---------- */
@@ -515,7 +516,7 @@ function fruitBurst(layer,pi,cx,cy,S){
   f.style.transformBox='fill-box';f.style.transformOrigin='50% 85%';layer.appendChild(f);
   f.animate([{transform:'scale(1,1)'},{transform:'scale(1.25,.65)',offset:.4},{transform:'scale(1.35,.35)',opacity:0}],{duration:300,easing:'ease-in',fill:'forwards'});
 }
-let VIEW=(()=>{try{return JSON.parse(localStorage.getItem('balls.v2')||'{}').view||'balloons'}catch(e){return 'balloons'}})();
+let VIEW=(()=>{try{return JSON.parse(localStorage.getItem('balls.newpieces.ver5')||'{}').view||'balloons'}catch(e){return 'balloons'}})();
 if(VIEW==='fruits'){PIECES.forEach((p,i)=>p.color=FRUITS[i].c);
   // заранее скачиваем и разжимаем картинки, чтобы не тормозило в игре
   window.FRUIT_READY=Promise.all([...Object.values(FIMG),'leafy_branch','juice_splash_red','juice_splash_orange','juice_splash_green'].map(n=>{const im=new Image();im.src=FA+n+FX;(window._fimgs=window._fimgs||[]).push(im);return im.decode().catch(()=>{})}))}
@@ -642,7 +643,8 @@ const BOARD_STYLES={
 // узор поля рисуется на всё поле; в клетках из skip он скрыт (там стоит фигура) — markCells показывает/прячет его
 function boardSvg(svg,s,skip){svg.setAttribute('viewBox',`0 0 ${W*s} ${H*s}`);const f=BOARD_STYLES[BOARD]||BOARD_STYLES.holes;
   let h=BOARD==='quilt'?'<defs><linearGradient id="qg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34343B"/><stop offset="1" stop-color="#26262C"/></linearGradient></defs>':'';
-  for(let r=0;r<H;r++)for(let c=0;c<W;c++){const i=r*W+c;h+=`<g class="cm" data-i="${i}"${skip&&skip.has(i)?' style="visibility:hidden"':''}>${f(c,r,s)}</g>`}svg.innerHTML=h}
+  if(VOID){const inb=(r,c)=>r>=0&&r<H&&c>=0&&c<W&&!VOID.has(r*W+c);for(let r=0;r<H;r++)for(let c=0;c<W;c++){if(!inb(r,c))continue;const x=c*s,y=r*s,p=s*.02;h+=`<rect x="${x+p}" y="${y+p}" width="${s-2*p}" height="${s-2*p}" rx="${s*.22}" fill="#1C1C21"/>`;if(inb(r,c+1))h+=`<rect x="${x+s/2}" y="${y+p}" width="${s}" height="${s-2*p}" fill="#1C1C21"/>`;if(inb(r+1,c))h+=`<rect x="${x+p}" y="${y+s/2}" width="${s-2*p}" height="${s}" fill="#1C1C21"/>`}}
+  for(let r=0;r<H;r++)for(let c=0;c<W;c++){const i=r*W+c;if(VOID&&VOID.has(i))continue;h+=`<g class="cm" data-i="${i}"${skip&&skip.has(i)?' style="visibility:hidden"':''}>${f(c,r,s)}</g>`}svg.innerHTML=h}
 function markCells(cells,show){const b=$('#board');if(!b)return;cells.forEach(([r,c])=>{const m=b.querySelector(`.cm[data-i="${r*W+c}"]`);if(m)m.style.visibility=show?'':'hidden'})}
 
 /* ---------- Персонаж отключён (будет позже). Фразы оставлены как подзаголовки. ---------- */
@@ -718,7 +720,7 @@ function renderHome(){
 /* ---------- Анимация на главной: фигура «рождает» соседнюю — меняет форму, затем цвет, отделяется; так заполняется поле ---------- */
 let heroRun=0;
 // Квадрат 6×6 из 8 фигур (36 шариков) — только для главного экрана
-const SQ=[11, 4, 4, 4, 9, 9, 11, 11, 0, 4, 0, 9, 6, 6, 0, 0, 0, 9, 10, 6, 6, 6, 1, 9, 10, 10, 3, 1, 1, 1, 10, 3, 3, 3, 3, 1], SN=6;
+const SQ=[0, 0, 3, 3, 3, 3, 4, 0, 0, 9, 9, 3, 4, 0, 6, 6, 9, 9, 4, 4, 6, 1, 9, 2, 11, 6, 6, 1, 9, 2, 11, 11, 1, 1, 1, 2], SN=6;
 function heroAssemble(){
   const hs=$('#heroSvg'),s=30,run=++heroRun;
   hs.setAttribute('viewBox',`0 0 ${SN*s} ${SN*s}`);hs.innerHTML='';hs.style.overflow='visible';
@@ -797,10 +799,10 @@ function renderMap(){
   requestAnimationFrame(()=>{const p=pts[cur-1];if(p){box.style.scrollBehavior='auto';box.scrollTop=p[1]-box.clientHeight/2+60;box.style.scrollBehavior=''}});
 }
 function openPreview(n){
-  const L=LEVELS[n-1];const s=$('#pvBoard');const sol=L.solution.split(',').map(Number);
-  boardSvg(s,30,new Set(sol.map((v,i)=>L.placed.includes(v)?i:-1).filter(i=>i>=0)));const g=document.createElementNS(NS,'g');s.appendChild(g);L.placed.forEach(pi=>drawPiece(g,pi,cellsOf(sol,pi),30));
+  const L=LEVELS[n-1];const s=$('#pvBoard');const sol=L.solution.split(',').map(Number);W=L.w;H=L.h;
+  VOID=new Set(sol.map((v,i)=>v===-2?i:-1).filter(i=>i>=0));boardSvg(s,30);const g=document.createElementNS(NS,'g');s.appendChild(g);L.placed.forEach(pi=>drawPiece(g,pi,cellsOf(sol,pi),30));
   $('#pvCat').textContent=CATS.find(c=>c.id===L.cat).name;$('#pvCat').style.color=CAT_HEX[L.cat];
-  $('#pvTitle').textContent='Level '+n;$('#pvFree').textContent=12-L.placed.length;
+  $('#pvTitle').textContent='Level '+n;$('#pvFree').textContent=L.pieces.length;
   $('#pvBest').textContent=S0.done[n]?'★'.repeat(S0.done[n]):isSkipped(n)?'skipped':'—';
   $('#pvPlay').onclick=()=>startLevel(n);openM('#mPreview');
 }
@@ -809,8 +811,8 @@ function openPreview(n){
 const S=36;let G=null,timerId=null,nudgeT=null;
 function startLevel(n){
   closeAll();const L=LEVELS[n-1];const sol=L.solution.split(',').map(Number);
-  const grid=new Array(W*H).fill(-1);L.placed.forEach(pi=>cellsOf(sol,pi).forEach(([r,c])=>grid[r*W+c]=pi));
-  const free=PIECES.map((_,i)=>i).filter(i=>!L.placed.includes(i));
+  W=L.w;H=L.h;const grid=sol.map(v=>v===-2?-2:-1);
+  const free=L.pieces.slice();
   G={L,sol,grid,fixed:new Set(L.placed),free,
      shape:Object.fromEntries(free.map((pi,fi)=>{
        // уровни 1–4: почти все фигуры уже развёрнуты как в решении, повернуть нужно только одну
@@ -842,7 +844,7 @@ function hideNudge(){$('#nudge').classList.remove('on');if(G)G.lastMove=Date.now
 
 function fitBoard(){
   const body=$('#gameBody');if(!body)return;const bh=body.clientHeight-16-8, bw=body.clientWidth-10-92-16;
-  const cell=Math.max(30,Math.min(bh/H,bw/W,60));$('#board').style.width=(cell*W)+'px';
+  const cell=Math.max(30,Math.min(bh/H,bw/W,66));$('#board').style.width=(cell*W)+'px';
   $('#tray').classList.toggle('two',body.clientWidth-cell*W-26>200);
 }
 window.addEventListener('resize',()=>{if(G)fitBoard()});
@@ -850,7 +852,7 @@ function render(){
   // поле перерисовываем только если на нём что-то поменялось (иначе картинки мигают)
   const b=$('#board');const bkey=G.L.n+'|'+G.grid.join(',');
   if(b.dataset.key!==bkey||!b.querySelector('#preview')){
-    b.dataset.key=bkey;const skip=new Set();for(let pi=0;pi<12;pi++)cellsOf(G.grid,pi).forEach(([r,c])=>skip.add(r*W+c));boardSvg(b,S,skip);const g=document.createElementNS(NS,'g');b.appendChild(g);
+    b.dataset.key=bkey;VOID=new Set(G.grid.map((v,i)=>v===-2?i:-1).filter(i=>i>=0));const skip=new Set();for(let pi=0;pi<12;pi++)cellsOf(G.grid,pi).forEach(([r,c])=>skip.add(r*W+c));boardSvg(b,S,skip);const g=document.createElementNS(NS,'g');b.appendChild(g);
     for(let pi=0;pi<12;pi++){const cells=cellsOf(G.grid,pi);if(!cells.length)continue;
       const pg=document.createElementNS(NS,'g');pg.setAttribute('class','bp'+(G.fixed.has(pi)?' fixed':' mine'));pg.dataset.pi=pi;g.appendChild(pg);
       drawPiece(pg,pi,cells,S,0,0,{fixed:G.fixed.has(pi)})}
@@ -919,7 +921,7 @@ function tutStart(){
 function tutEnd(){TUT=null;S0.tut=true;save();$('#tut').classList.remove('on');stopHand();resumeTimer();const pv=$('#preview');if(pv)pv.querySelectorAll('.tuttarget').forEach(e=>e.remove())}
 function renderTut(){
   const steps=[
-    {h:'Fill all the empty holes',p:'See-through pieces are locked 🔒. Fill the empty holes with the pieces on the right.',btn:'Got it'},
+    {h:'Fill the whole board',p:'Every level has its own board. Fill all of it with the pieces on the right — each piece is used once.',btn:'Got it'},
     {h:'Drag a piece',p:'Hold a piece on the right and drag it onto the highlighted holes.',btn:null},
     {h:'Rotate the pieces',p:'Tap a piece on the right to rotate it. <b>↻</b> and <b>⇋</b> below rotate and flip. Stuck? Tap 💡.',btn:'Play'},
   ];
@@ -1320,7 +1322,7 @@ function confetti(fx,col){const cols=PIECES.map(p=>p.color).concat([col,col,'#FF
     g.animate([{transform:'translate(0,0) rotate(0deg) scale(.4)',opacity:1},{transform:`translate(${dx*.75}px,${dy*.75}px) rotate(${(Math.random()-.5)*360}deg) scale(1)`,opacity:1,offset:.55},{transform:`translate(${dx}px,${dy+160}px) rotate(${(Math.random()-.5)*720}deg) scale(.9)`,opacity:0}],{duration:900+Math.random()*500,easing:'cubic-bezier(.2,.7,.4,1)',fill:'forwards'})})}
 
 /* ---------- Вызов другу: ссылка на тот же уровень с моим временем ---------- */
-const PAGE_FILE='index.html';
+const PAGE_FILE='';
 const SHARE_BASE=/github\.io$/.test(location.hostname)?location.origin+location.pathname.replace(/[^/]*$/,''):'https://mkalyamina.github.io/iq-balls/';
 let CHAL=(()=>{try{const q=new URLSearchParams(location.search).get('c')||((location.hash.match(/^#c(\d+-\d+)$/)||[])[1])||'';const m=q.match(/^(\d+)-(\d+)$/);
   if(!m)return null;const n=+m[1],t=+m[2];return n>=1&&n<=LEVELS.length&&t>0&&t<36000?{n,t}:null}catch(e){return null}})();
