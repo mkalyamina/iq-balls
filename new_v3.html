@@ -7,6 +7,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Puffit">
+<meta property="og:title" content="Puffit: Logic Puzzle — can you beat my time?">
+<meta property="og:description" content="Fit the balloon pieces onto the board. The last piece never fits 😤">
+<meta property="og:image" content="https://mkalyamina.github.io/iq-balls/icon-512.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#000000">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -246,6 +251,17 @@ html,body{background:#000}
 .wintitle{font-size:30px;font-weight:700;letter-spacing:-.3px;margin:2px 0 6px;background:linear-gradient(90deg,#FF5DB1,#FFC61A,#9ACD32,#1E9BE8);-webkit-background-clip:text;background-clip:text;color:transparent}
 .winballs{display:flex;justify-content:center;gap:14px;margin:8px 0 22px;height:96px;align-items:flex-start}
 .viewsw{display:flex;gap:6px;justify-content:center;margin-top:12px}.viewsw button{background:#232327;color:#A9A4B5;border-radius:12px;padding:7px 14px;font-size:15px;font-weight:600}.viewsw button.on{background:#F4F1EA;color:#1A1A1D}
+#bigpop{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(circle at 50% 42%,rgba(44,44,52,.94),rgba(0,0,0,.97));touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#bigpop.on{display:flex}#bigpop .bpHint{color:#F4F1EA;font-weight:800;font-size:24px;margin-top:10px;letter-spacing:.01em}#bigpop .bpSub{color:var(--muted);font-size:14px;margin-top:6px}
+#bigpop .bpSkip{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);right:16px;background:#232327;color:#A9A4B5;border-radius:999px;padding:7px 14px;font-weight:700;font-size:14px}
+#bigpop .bpFlash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.bigbtn.gold{background:#FFD84A;color:#1A1A1D;box-shadow:0 4px 0 #C9A21B;margin-top:10px}
+#winChal{margin:10px 0 0;padding:10px 12px;border-radius:14px;background:#26262C;font-weight:700;display:none;text-align:center}
+#winChal.win{background:#2B3A12;color:#C8F07A}#winChal.lose{background:#3A1A1A;color:#FFB4A8}
+.shgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}
+.shgrid a,.shgrid button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:14px;background:#26262C;color:#F4F1EA;font-size:13px;font-weight:600;text-decoration:none}
+.shgrid .ic{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;color:#fff}
+.shtext{background:#141417;border-radius:12px;padding:10px 12px;color:#C9C4D2;font-size:14px;line-height:1.35;margin-top:10px}
 .boardpick{display:block;margin:8px auto 0;background:#232327;color:#A9A4B5;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600}.boardpick b{color:#F4F1EA}
 #boardGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 18px}.btile{background:#141417;border:2px solid #2a2a2f;border-radius:14px;padding:8px 6px 6px;color:#A9A4B5;font-size:12px;font-weight:600;display:flex;flex-direction:column;gap:6px;align-items:stretch;min-width:0}.btile span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.btile.on{border-color:#F4F1EA;color:#fff}
 .boardsw{display:flex;flex-wrap:nowrap;gap:3px;justify-content:flex-start;align-items:center;margin-top:6px;color:#8a8396;font-size:12px;white-space:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%;padding:0 2px}.boardsw::-webkit-scrollbar{display:none}.boardsw>:first-child{margin-left:auto}.boardsw>:last-child{margin-right:auto}.boardsw button{flex:none}.boardsw button{background:#232327;color:#A9A4B5;border-radius:9px;padding:4px 7px;font-size:12px;font-weight:600}.boardsw button.on{background:#F4F1EA;color:#1A1A1D}
@@ -330,6 +346,27 @@ body{-webkit-touch-callout:none}
   <svg class="tutghost" id="tutGhost"></svg>
   <div class="tuthand" id="tutHand">👆</div>
 
+  <!-- Big balloon finale (ASMR) -->
+  <div id="bigpop"></div>
+
+  <!-- Challenge share sheet -->
+  <div class="modal" id="mShare"><div class="sheet">
+    <h2>Challenge a friend</h2>
+    <div class="shtext" id="shText"></div>
+    <button class="bigbtn green" id="shNative" style="margin-top:12px">📤 Share…</button>
+    <div class="shgrid" id="shGrid"></div>
+    <button class="ghostbtn" data-close>Close</button>
+  </div></div>
+
+  <!-- Incoming challenge -->
+  <div class="modal" id="mChal"><div class="sheet">
+    <div style="font-size:44px;text-align:center">🏆</div>
+    <h2 style="text-align:center" id="chTitle">Challenge</h2>
+    <p style="color:var(--muted);text-align:center;margin:0 0 16px" id="chText"></p>
+    <button class="bigbtn green" id="chGo">Accept challenge</button>
+    <button class="ghostbtn" data-close>Not now</button>
+  </div></div>
+
   <!-- Board style picker -->
   <div class="modal" id="mBoard"><div class="sheet">
     <h2>Board style</h2><div style="color:var(--muted)">How the cells for your pieces are marked</div>
@@ -385,7 +422,9 @@ body{-webkit-touch-callout:none}
     <h2>Solved!</h2>
     <div class="winballs" id="winStars"></div>
     <div class="res"><div><b id="winTime">0:00</b>time</div><div><b id="winMoves">0</b>moves</div><div><b id="winStreak">1</b>in a row 🔥</div></div>
+    <div id="winChal"></div>
     <button class="bigbtn green" id="winNext">Next</button>
+    <button class="bigbtn gold" id="winShare">🏆 Challenge a friend</button>
     <button class="ghostbtn" id="winMap">To map</button>
   </div></div>
 
@@ -1038,6 +1077,90 @@ document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const k=b.data
   if(k==='noads'){S0.noads=true;S0.hints+=10}else S0.hints+=+k;save();refreshWallet();toast('Test purchase: done ✓')});
 
 /* ---------- победа / проигрыш ---------- */
+/* ---------- Звук: всё синтезируется в WebAudio, без файлов ---------- */
+let AC=null;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null}}if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});return AC}
+window.addEventListener('pointerdown',()=>ac(),{passive:true});
+function popSound(vol=1,pitch=1){const a=ac();if(!a||a.state!=='running')return;const t=a.currentTime;
+  const n=Math.floor(a.sampleRate*.28),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,5);
+  const s=a.createBufferSource();s.buffer=b;const hp=a.createBiquadFilter();hp.type='highpass';hp.frequency.value=500*pitch;const g=a.createGain();g.gain.value=.7*vol;s.connect(hp);hp.connect(g);g.connect(a.destination);s.start(t);
+  const o=a.createOscillator();o.type='sine';o.frequency.setValueAtTime(150*pitch,t);o.frequency.exponentialRampToValueAtTime(40,t+.22);const g2=a.createGain();g2.gain.setValueAtTime(.7*vol,t);g2.gain.exponentialRampToValueAtTime(.001,t+.26);o.connect(g2);g2.connect(a.destination);o.start(t);o.stop(t+.28)}
+function squeak(){const a=ac();if(!a)return{set(){},stop(){}};
+  const o=a.createOscillator();o.type='sawtooth';const f=a.createBiquadFilter();f.type='bandpass';f.Q.value=7;f.frequency.value=1200;const g=a.createGain();g.gain.value=0;
+  const l=a.createOscillator();l.frequency.value=11;const lg=a.createGain();lg.gain.value=22;l.connect(lg);lg.connect(o.frequency);o.connect(f);f.connect(g);g.connect(a.destination);o.start();l.start();
+  return{set(v,on){const t=a.currentTime;o.frequency.setTargetAtTime(200+v*700+(Math.random()-.5)*60*v,t,.03);f.frequency.setTargetAtTime(800+v*1700,t,.05);g.gain.setTargetAtTime(on?.025+v*.075:0,t,.04)},
+    stop(){try{const t=a.currentTime;g.gain.setTargetAtTime(0,t,.01);o.stop(t+.1);l.stop(t+.1)}catch(e){}}}}
+
+/* ---------- ASMR-финал: все фигуры сливаются в один большой шар, его надувают пальцем, пока он не лопнет ---------- */
+function bigPop(n,done){
+  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(reduce){done();return}
+  const ov=$('#bigpop'),col=(typeof lvColor==='function'?lvColor(n):'#E5372E');
+  ov.innerHTML=`<button class="bpSkip">Skip ›</button><div class="bpFlash"></div>
+   <svg viewBox="-70 -50 340 380" style="width:min(74vw,330px);overflow:visible;display:block">
+    <defs><radialGradient id="bpg" cx="36%" cy="30%" r="75%"><stop offset="0" stop-color="${mix(col,'#ffffff',.55)}"/><stop offset=".5" stop-color="${col}"/><stop offset="1" stop-color="${mix(col,'#000000',.42)}"/></radialGradient></defs>
+    <path id="bpStr" d="M100 214 q -16 24 6 42 q 20 18 -4 40" stroke="#9a96a3" stroke-width="2.5" fill="none" opacity=".7"/>
+    <g id="bpBall"><ellipse cx="100" cy="112" rx="82" ry="96" fill="url(#bpg)"/><path d="M48 84 Q 50 40 94 30" stroke="#fff" stroke-width="13" stroke-linecap="round" fill="none" opacity=".55"/>
+     <ellipse cx="60" cy="128" rx="6" ry="11" fill="#fff" opacity=".22"/><path d="M89 216 L100 203 L111 216 Z" fill="${mix(col,'#000000',.25)}"/>
+     <text x="100" y="136" text-anchor="middle" font-size="66" font-weight="900" fill="#fff" opacity=".33">${n}</text></g>
+    <g id="bpFx"></g></svg>
+   <div class="bpHint">Hold to pop!</div><div class="bpSub">…or tap fast to pump it up</div>`;
+  ov.classList.add('on');ov.style.transform='';
+  const ball=$('#bpBall');ball.style.transformBox='fill-box';ball.style.transformOrigin='50% 72%';
+  ball.animate([{transform:'scale(.2)',opacity:0},{transform:'scale(1.08)',opacity:1,offset:.7},{transform:'scale(1)'}],{duration:450,easing:'ease-out'});
+  let lvl=0,hold=false,last=performance.now(),dead=false;const snd=squeak();
+  function frame(t){if(dead)return;const dt=Math.min(.05,(t-last)/1000);last=t;
+    lvl=hold?lvl+dt*.72:Math.max(0,lvl-dt*.2);
+    const wob=lvl>.55?Math.sin(t/32)*lvl*3.2:Math.sin(t/320)*1.6;
+    ball.style.transform=`scale(${1+lvl*.6},${1+lvl*.6-Math.abs(Math.sin(t/90))*lvl*.04}) rotate(${wob}deg)`;
+    ov.style.transform=lvl>.75?`translate(${(Math.random()-.5)*lvl*7}px,${(Math.random()-.5)*lvl*7}px)`:'';
+    snd.set(lvl,hold);
+    if(hold&&lvl>.45&&navigator.vibrate&&Math.random()<.12){try{navigator.vibrate(6)}catch(e){}}
+    if(lvl>=1){boom();return}requestAnimationFrame(frame)}
+  requestAnimationFrame(frame);
+  function boom(){dead=true;snd.stop();popSound(1.3,.8);ov.style.transform='';try{navigator.vibrate&&navigator.vibrate([25,15,60])}catch(e){}
+    ball.animate([{transform:ball.style.transform,opacity:1},{transform:'scale(2.3)',opacity:0}],{duration:110,fill:'forwards'});
+    $('#bpStr').animate([{opacity:.7},{opacity:0,transform:'translateY(60px)'}],{duration:600,fill:'forwards'});
+    ov.querySelector('.bpFlash').animate([{opacity:.85},{opacity:0}],{duration:260,easing:'ease-out'});
+    confetti($('#bpFx'),col);ov.querySelector('.bpHint').textContent='POP!';ov.querySelector('.bpSub').style.visibility='hidden';
+    setTimeout(finish,1000)}
+  function finish(){dead=true;snd.stop();ov.classList.remove('on');ov.innerHTML='';ov.onpointerdown=null;done()}
+  ov.onpointerdown=e=>{if(e.target.closest('.bpSkip'))return;hold=true;ac();lvl=Math.min(.99,lvl+.07);e.preventDefault()};
+  ov.onpointerup=ov.onpointercancel=()=>{hold=false};
+  ov.querySelector('.bpSkip').onclick=e=>{e.stopPropagation();finish()};
+}
+function confetti(fx,col){const cols=PIECES.map(p=>p.color).concat([col,col,'#FFD84A']);let h='';const N=44;
+  for(let i=0;i<N;i++){const c=cols[i%cols.length];const r=5+Math.random()*9;
+    h+=i%3?`<g class="cf"><circle cx="100" cy="112" r="${r}" fill="${c}"/><circle cx="${100-r*.35}" cy="${112-r*.35}" r="${r*.3}" fill="#fff" opacity=".6"/></g>`
+          :`<g class="cf"><path d="M100 112 q ${r} ${-r*.6} ${r*1.8} 0 q ${-r*.4} ${r*.8} ${-r*1.8} ${r*.3}z" fill="${col}"/></g>`}
+  fx.innerHTML=h;[...fx.children].forEach((g,i)=>{const a=Math.random()*Math.PI*2,d=140+Math.random()*190,dx=Math.cos(a)*d,dy=Math.sin(a)*d*.85-40;
+    g.style.transformBox='fill-box';g.style.transformOrigin='center';
+    g.animate([{transform:'translate(0,0) rotate(0deg) scale(.4)',opacity:1},{transform:`translate(${dx*.75}px,${dy*.75}px) rotate(${(Math.random()-.5)*360}deg) scale(1)`,opacity:1,offset:.55},{transform:`translate(${dx}px,${dy+160}px) rotate(${(Math.random()-.5)*720}deg) scale(.9)`,opacity:0}],{duration:900+Math.random()*500,easing:'cubic-bezier(.2,.7,.4,1)',fill:'forwards'})})}
+
+/* ---------- Вызов другу: ссылка на тот же уровень с моим временем ---------- */
+const PAGE_FILE='new_v3.html';
+const SHARE_BASE=/github\.io$/.test(location.hostname)?location.origin+location.pathname.replace(/[^/]*$/,''):'https://mkalyamina.github.io/iq-balls/';
+let CHAL=(()=>{try{const q=new URLSearchParams(location.search).get('c')||((location.hash.match(/^#c(\d+-\d+)$/)||[])[1])||'';const m=q.match(/^(\d+)-(\d+)$/);
+  if(!m)return null;const n=+m[1],t=+m[2];return n>=1&&n<=LEVELS.length&&t>0&&t<36000?{n,t}:null}catch(e){return null}})();
+function chalUrl(n,secs){return SHARE_BASE+PAGE_FILE+'?c='+n+'-'+secs}
+function openShare(n,secs,reply){const url=chalUrl(n,secs),
+  text=reply?`I beat your time on Puffit level ${n}: ${fmt(secs*1000)} 🎈 Your move!`:`I solved Puffit level ${n} in ${fmt(secs*1000)} 🎈 Can you beat me?`,E=encodeURIComponent;
+  $('#shText').textContent=text+' '+url;
+  const nat=$('#shNative');nat.style.display=navigator.share?'':'none';
+  nat.onclick=()=>{navigator.share({title:'Puffit: Logic Puzzle',text,url}).catch(()=>{})};
+  const item=(href,label,bg,ic)=>`<a href="${href}" target="_blank" rel="noopener"><span class="ic" style="background:${bg}">${ic}</span>${label}</a>`;
+  $('#shGrid').innerHTML=item('https://www.facebook.com/sharer/sharer.php?u='+E(url),'Facebook','#1877F2','f')+
+    item('https://wa.me/?text='+E(text+' '+url),'WhatsApp','#25D366','✆')+
+    item('https://t.me/share/url?url='+E(url)+'&text='+E(text),'Telegram','#229ED9','➤')+
+    item('https://twitter.com/intent/tweet?text='+E(text)+'&url='+E(url),'X','#000','𝕏')+
+    item('fb-messenger://share/?link='+E(url),'Messenger','#A033FF','✉')+
+    `<button id="shCopy"><span class="ic" style="background:#55555E">⧉</span>Copy link</button>`;
+  $('#shCopy').onclick=()=>{const v=text+' '+url;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('Link copied')).catch(()=>{toast('Copy the text above')})};
+  openM('#mShare')}
+function openChal(){if(!CHAL)return;$('#chTitle').textContent='Level '+CHAL.n;
+  $('#chText').innerHTML=`Your friend solved it in <b style="color:#fff">${fmt(CHAL.t*1000)}</b>.<br>Can you do it faster?`;
+  $('#chGo').onclick=()=>{closeAll();startLevel(CHAL.n)};openM('#mChal')}
+setTimeout(()=>{if(CHAL)openChal()},700);
+
 function checkWin(){if(G.grid.includes(-1))return;G.done=true;stopTimer();
   const stars=G.hints===0?3:G.hints===1?2:1;const n=G.L.n;S0.done[n]=Math.max(S0.done[n]||0,stars);delete S0.skipped[n];S0.streak++;save();
   
@@ -1046,10 +1169,14 @@ function checkWin(){if(G.grid.includes(-1))return;G.done=true;stopTimer();
   $('#winCat').textContent=CATS.find(c=>c.id===G.L.cat).name+' · Level '+n;
   $('#winStars').innerHTML=[1,2,3].map(i=>balloonIcon(i<=stars)).join('');
   $('#winTime').textContent=fmt(G.used);$('#winMoves').textContent=G.moves;$('#winStreak').textContent=S0.streak;
-  $('#winNext').style.display=n<LEVELS.length?'':'none';popAnim(()=>{openM('#mWin');
+  $('#winNext').style.display=n<LEVELS.length?'':'none';
+  const secs=Math.max(1,Math.round(G.used/1000)),wc=$('#winChal');wc.className='';wc.style.display='none';let reply=false;
+  if(CHAL&&CHAL.n===n){wc.style.display='block';if(secs<CHAL.t){wc.className='win';wc.textContent=`You won! 🏆 ${fmt(secs*1000)} vs ${fmt(CHAL.t*1000)}`;reply=true}else if(secs===CHAL.t){wc.textContent=`A tie! ${fmt(secs*1000)} each`}else{wc.className='lose';wc.textContent=`Your friend wins by ${fmt((secs-CHAL.t)*1000)}. Try again?`}}
+  $('#winShare').textContent=reply?'🏆 Send it back':'🏆 Challenge a friend';$('#winShare').onclick=()=>openShare(n,secs,reply);
+  popAnim(()=>bigPop(n,()=>{openM('#mWin');
     // заработанные шарики надуваются по очереди
     [...document.querySelectorAll('#winStars .wb.on')].forEach((b,i)=>inflate(b,350+i*260));
-    [...document.querySelectorAll('#winStars .wb:not(.on)')].forEach(b=>b.animate([{opacity:0},{opacity:1}],{duration:300,delay:350+stars*260,fill:'backwards'}))})}
+    [...document.querySelectorAll('#winStars .wb:not(.on)')].forEach(b=>b.animate([{opacity:0},{opacity:1}],{duration:300,delay:350+stars*260,fill:'backwards'}))}))}
 // звезда для окна победы (on — золотая, иначе — серая), как звёзды на карте уровней
 function balloonIcon(on){
   const pts=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?12.5:27;pts.push((30+r*Math.cos(a)).toFixed(1)+','+(38+r*Math.sin(a)).toFixed(1))}
@@ -1075,6 +1202,7 @@ function popAnim(done){
 }
 // «лопнуть» фигуру: та же анимация, что при тапе на главном экране
 function popPiece(svg,g,pi,cells,s){
+  popSound(.35,.9+Math.random()*.5);
   if(svg.id==='board')setTimeout(()=>markCells(cells,true),150);
   popBalloons(svg,cells.map(([r,c])=>[c*s+s/2,r*s+s/2]),PIECES[pi].color,s,pi);
   g.style.transformBox='fill-box';g.style.transformOrigin='center';
