@@ -734,7 +734,10 @@ function popRays(layer,cx,cy,S,col='#ffffff'){
 function popBalloons(svg,pts,col,S,pi){
   if(navigator.vibrate){try{navigator.vibrate(12)}catch(e){}}
   const lay=document.createElementNS(NS,'g');svg.appendChild(lay);
+  // у каждой фигуры свой тон, у каждого шарика — свой «блоп» (во фруктах — сочный «чвак»); звук идёт с той стороны, где шарик
+  const vbw=(svg.viewBox&&svg.viewBox.baseVal&&svg.viewBox.baseVal.width)||1,tone=.82+((pi==null?Math.random()*12:pi)%6)*.085;
   pts.forEach(([cx,cy],i)=>setTimeout(()=>{
+    sfxNow(VIEW==='fruits'&&pi!=null?juicySquish:bubblePop,tone*(1+((i*7)%5)*.045+Math.random()*.03),pts.length>6?.6:.85,Math.max(-.7,Math.min(.7,(cx/vbw)*1.4-.7)));
     if(VIEW==='fruits'&&pi!=null){fruitBurst(lay,pi,cx,cy,S);return}
     popRays(lay,cx,cy,S,col);
     for(let k=0;k<6;k++){const a=k/6*Math.PI*2+Math.random()*.6,dist=S*(.55+Math.random()*.35);
@@ -1077,18 +1080,52 @@ document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const k=b.data
   if(k==='noads'){S0.noads=true;S0.hints+=10}else S0.hints+=+k;save();refreshWallet();toast('Test purchase: done ✓')});
 
 /* ---------- победа / проигрыш ---------- */
-/* ---------- Звук: всё синтезируется в WebAudio, без файлов ---------- */
-let AC=null;
+/* ---------- ASMR-звуки: всё синтезируется в WebAudio, без файлов ---------- */
+let AC=null;const SFXG=new WeakMap();
 function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null}}if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});return AC}
+// общая цепочка: мягкий компрессор + короткое «комнатное» эхо, чтобы щелчки звучали объёмно и не резали ухо
+function sfxBus(a){let g=SFXG.get(a);if(g)return g;
+  const comp=a.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=4;comp.attack.value=.002;comp.release.value=.12;
+  const out=a.createGain();out.gain.value=.62;comp.connect(out);out.connect(a.destination);
+  const len=Math.floor(a.sampleRate*.55),ir=a.createBuffer(2,len,a.sampleRate);
+  for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2)*.6}
+  const rev=a.createConvolver();rev.buffer=ir;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5200;const wet=a.createGain();wet.gain.value=.22;
+  rev.connect(lp);lp.connect(wet);wet.connect(comp);
+  g={dry:comp,rev};SFXG.set(a,g);return g}
+function noiseBuf(a,dur){const n=Math.max(1,Math.floor(a.sampleRate*dur)),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;return b}
+function sfxOut(a,pan,send=.6){const bus=sfxBus(a);const g=a.createGain();let node=g;
+  if(a.createStereoPanner){const p=a.createStereoPanner();p.pan.value=pan;g.connect(p);node=p}
+  node.connect(bus.dry);const s=a.createGain();s.gain.value=send;node.connect(s);s.connect(bus.rev);return g}
+// один шарик: короткий сочный «блоп» — тональный щелчок с быстрым падением высоты + тихий «пшик» воздуха
+function bubblePop(a,t,pitch=1,vol=1,pan=0){const out=sfxOut(a,pan);
+  const o=a.createOscillator();o.type='sine';o.frequency.setValueAtTime(1150*pitch,t);o.frequency.exponentialRampToValueAtTime(260*pitch,t+.07);
+  const g=a.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.55*vol,t+.002);g.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(g);g.connect(out);o.start(t);o.stop(t+.14);
+  const o2=a.createOscillator();o2.type='triangle';o2.frequency.setValueAtTime(2300*pitch,t);o2.frequency.exponentialRampToValueAtTime(700*pitch,t+.045);
+  const g2=a.createGain();g2.gain.setValueAtTime(0,t);g2.gain.linearRampToValueAtTime(.12*vol,t+.001);g2.gain.exponentialRampToValueAtTime(.001,t+.05);o2.connect(g2);g2.connect(out);o2.start(t);o2.stop(t+.06);
+  const c=a.createBufferSource();c.buffer=noiseBuf(a,.008);const cf=a.createBiquadFilter();cf.type='bandpass';cf.frequency.value=4200*pitch;cf.Q.value=.9;
+  const cg=a.createGain();cg.gain.value=.4*vol;c.connect(cf);cf.connect(cg);cg.connect(out);c.start(t);
+  const n=a.createBufferSource();n.buffer=noiseBuf(a,.1);const nf=a.createBiquadFilter();nf.type='bandpass';nf.frequency.value=1700;nf.Q.value=.7;
+  const ng=a.createGain();ng.gain.setValueAtTime(.08*vol,t+.004);ng.gain.exponentialRampToValueAtTime(.001,t+.1);n.connect(nf);nf.connect(ng);ng.connect(out);n.start(t+.004)}
+// фрукт: сочный «чвак» — глухой влажный шум с падающим фильтром + пара капель
+function juicySquish(a,t,pitch=1,vol=1,pan=0){const out=sfxOut(a,pan,.4);
+  const n=a.createBufferSource();n.buffer=noiseBuf(a,.2);const f=a.createBiquadFilter();f.type='lowpass';f.Q.value=3;f.frequency.setValueAtTime(1800*pitch,t);f.frequency.exponentialRampToValueAtTime(250,t+.16);
+  const g=a.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.55*vol,t+.006);g.gain.exponentialRampToValueAtTime(.001,t+.19);n.connect(f);f.connect(g);g.connect(out);n.start(t);
+  const o=a.createOscillator();o.type='sine';o.frequency.setValueAtTime(190*pitch,t);o.frequency.exponentialRampToValueAtTime(70,t+.12);const og=a.createGain();og.gain.setValueAtTime(.4*vol,t);og.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(og);og.connect(out);o.start(t);o.stop(t+.15);
+  for(let k=0;k<2;k++)bubblePop(a,t+.05+k*.045+Math.random()*.02,2.2+Math.random()*.6,.16*vol,pan+(Math.random()-.5)*.4)}
+// большой шар: хлёсткий хлопок + низкий «бум» + россыпь мелких щелчков
+function bigBang(a,t){const out=sfxOut(a,0,.9);
+  const n=a.createBufferSource();n.buffer=noiseBuf(a,.35);const hp=a.createBiquadFilter();hp.type='highpass';hp.frequency.value=700;
+  const g=a.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+.002);g.gain.exponentialRampToValueAtTime(.001,t+.32);n.connect(hp);hp.connect(g);g.connect(out);n.start(t);
+  const o=a.createOscillator();o.type='sine';o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(34,t+.35);const og=a.createGain();og.gain.setValueAtTime(.9,t);og.gain.exponentialRampToValueAtTime(.001,t+.38);o.connect(og);og.connect(out);o.start(t);o.stop(t+.4);
+  bubblePop(a,t,.55,.9,0);for(let k=0;k<9;k++)bubblePop(a,t+.08+k*.05+Math.random()*.03,1.3+Math.random()*1.2,.22,(Math.random()-.5)*1.4)}
+function sfxNow(fn,...args){const a=ac();if(!a||a.state!=='running')return;fn(a,a.currentTime+.005,...args)}
 window.addEventListener('pointerdown',()=>ac(),{passive:true});
-function popSound(vol=1,pitch=1){const a=ac();if(!a||a.state!=='running')return;const t=a.currentTime;
-  const n=Math.floor(a.sampleRate*.28),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,5);
-  const s=a.createBufferSource();s.buffer=b;const hp=a.createBiquadFilter();hp.type='highpass';hp.frequency.value=500*pitch;const g=a.createGain();g.gain.value=.7*vol;s.connect(hp);hp.connect(g);g.connect(a.destination);s.start(t);
-  const o=a.createOscillator();o.type='sine';o.frequency.setValueAtTime(150*pitch,t);o.frequency.exponentialRampToValueAtTime(40,t+.22);const g2=a.createGain();g2.gain.setValueAtTime(.7*vol,t);g2.gain.exponentialRampToValueAtTime(.001,t+.26);o.connect(g2);g2.connect(a.destination);o.start(t);o.stop(t+.28)}
+// совместимость: старый вызов popSound(...) = большой хлопок
+function popSound(){sfxNow(bigBang)}
 function squeak(){const a=ac();if(!a)return{set(){},stop(){}};
   const o=a.createOscillator();o.type='sawtooth';const f=a.createBiquadFilter();f.type='bandpass';f.Q.value=7;f.frequency.value=1200;const g=a.createGain();g.gain.value=0;
-  const l=a.createOscillator();l.frequency.value=11;const lg=a.createGain();lg.gain.value=22;l.connect(lg);lg.connect(o.frequency);o.connect(f);f.connect(g);g.connect(a.destination);o.start();l.start();
-  return{set(v,on){const t=a.currentTime;o.frequency.setTargetAtTime(200+v*700+(Math.random()-.5)*60*v,t,.03);f.frequency.setTargetAtTime(800+v*1700,t,.05);g.gain.setTargetAtTime(on?.025+v*.075:0,t,.04)},
+  const l=a.createOscillator();l.frequency.value=11;const lg=a.createGain();lg.gain.value=22;l.connect(lg);lg.connect(o.frequency);o.connect(f);f.connect(g);g.connect(sfxBus(a).dry);o.start();l.start();
+  return{set(v,on){const t=a.currentTime;o.frequency.setTargetAtTime(200+v*700+(Math.random()-.5)*60*v,t,.03);f.frequency.setTargetAtTime(800+v*1700,t,.05);g.gain.setTargetAtTime(on?.02+v*.06:0,t,.04)},
     stop(){try{const t=a.currentTime;g.gain.setTargetAtTime(0,t,.01);o.stop(t+.1);l.stop(t+.1)}catch(e){}}}}
 
 /* ---------- ASMR-финал: все фигуры сливаются в один большой шар, его надувают пальцем, пока он не лопнет ---------- */
@@ -1117,7 +1154,7 @@ function bigPop(n,done){
     if(hold&&lvl>.45&&navigator.vibrate&&Math.random()<.12){try{navigator.vibrate(6)}catch(e){}}
     if(lvl>=1){boom();return}requestAnimationFrame(frame)}
   requestAnimationFrame(frame);
-  function boom(){dead=true;snd.stop();popSound(1.3,.8);ov.style.transform='';try{navigator.vibrate&&navigator.vibrate([25,15,60])}catch(e){}
+  function boom(){dead=true;snd.stop();sfxNow(bigBang);ov.style.transform='';try{navigator.vibrate&&navigator.vibrate([25,15,60])}catch(e){}
     ball.animate([{transform:ball.style.transform,opacity:1},{transform:'scale(2.3)',opacity:0}],{duration:110,fill:'forwards'});
     $('#bpStr').animate([{opacity:.7},{opacity:0,transform:'translateY(60px)'}],{duration:600,fill:'forwards'});
     ov.querySelector('.bpFlash').animate([{opacity:.85},{opacity:0}],{duration:260,easing:'ease-out'});
@@ -1202,7 +1239,6 @@ function popAnim(done){
 }
 // «лопнуть» фигуру: та же анимация, что при тапе на главном экране
 function popPiece(svg,g,pi,cells,s){
-  popSound(.35,.9+Math.random()*.5);
   if(svg.id==='board')setTimeout(()=>markCells(cells,true),150);
   popBalloons(svg,cells.map(([r,c])=>[c*s+s/2,r*s+s/2]),PIECES[pi].color,s,pi);
   g.style.transformBox='fill-box';g.style.transformOrigin='center';
