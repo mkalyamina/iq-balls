@@ -1190,35 +1190,28 @@ let POPN=0;
 function popYourself(done){
   const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;const b=$('#board');
   if(reduce||!b){popAnim(done);return}
-  const balls={};let left=0,finished=false,idle=null;
-  // фигуры «распадаются» на отдельные шарики
-  b.querySelectorAll('.bp').forEach(g=>g.animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'}));
-  const lay=document.createElementNS(NS,'g');b.appendChild(lay);
-  for(let i=0;i<W*H;i++){const pi=G.grid[i];if(pi==null||pi<0)continue;const r=Math.floor(i/W),c=i%W;
-    const g=document.createElementNS(NS,'g');g.style.transformBox='fill-box';g.style.transformOrigin='center';lay.appendChild(g);
-    drawPiece(g,pi,[[r,c]],S);g.animate([{transform:'scale(.9)'},{transform:'scale(1.06)',offset:.6},{transform:'scale(1)'}],{duration:260,delay:(r+c)*12});
-    balls[i]={g,pi,r,c};left++}
+  // фигуры остаются как есть; касание фигуры лопает её целиком, шарик за шариком (как на главном экране)
+  const alive={};let left=0,finished=false,idle=null;
+  b.querySelectorAll('.bp').forEach(g=>{const pi=+g.dataset.pi;const cells=cellsOf(G.grid,pi);if(cells.length){alive[pi]={g,cells};left++}});
   const ov=document.createElement('div');const rc=b.getBoundingClientRect();
   ov.style.cssText=`position:fixed;left:${rc.left}px;top:${rc.top}px;width:${rc.width}px;height:${rc.height}px;z-index:70;touch-action:none;cursor:pointer`;document.body.appendChild(ov);
   const hint=document.createElement('div');hint.className='pophint';hint.innerHTML='🎈 Pop them all! <button>Skip ›</button>';document.body.appendChild(hint);
   hint.animate([{opacity:0,transform:'translate(-50%,10px)'},{opacity:1,transform:'translate(-50%,0)'}],{duration:250,fill:'forwards'});
-  function pop(i,quiet){const o=balls[i];if(!o)return;delete balls[i];left--;
-    o.g.animate([{opacity:1,transform:'scale(1)'},{opacity:1,transform:'scale(1.15)',offset:.5},{opacity:0,transform:'scale(1.25)'}],{duration:170,fill:'forwards'});
-    popBalloons(b,[[o.c*S+S/2,o.r*S+S/2]],PIECES[o.pi].color,S,o.pi);
-    if(!quiet&&navigator.vibrate){try{navigator.vibrate(8)}catch(e){}}
-    if(left<=0)end(450)}
+  function pop(pi,quiet){const o=alive[pi];if(!o)return;delete alive[pi];left--;popPiece(b,o.g,pi,o.cells,S);
+    if(!quiet&&navigator.vibrate){try{navigator.vibrate(10)}catch(e){}}
+    if(left<=0)end(o.cells.length*45+500)}
   function at(e){const x=e.clientX-rc.left,y=e.clientY-rc.top,cs=rc.width/W;const c=Math.floor(x/cs),r=Math.floor(y/cs);
-    if(r<0||c<0||r>=H||c>=W)return;const dx=x-(c+.5)*cs,dy=y-(r+.5)*cs;if(dx*dx+dy*dy<(cs*.5)*(cs*.5))pop(r*W+c)}
-  function rest(step){Object.keys(balls).map(Number).sort((a,z)=>{const A=balls[a],Z=balls[z];return (A.r+A.c)-(Z.r+Z.c)}).forEach((i,k)=>setTimeout(()=>pop(i,true),k*step))}
-  function poke(){clearTimeout(idle);idle=setTimeout(()=>rest(55),7000)}
+    if(r<0||c<0||r>=H||c>=W)return;const pi=G.grid[r*W+c];if(pi!=null&&pi>=0)pop(pi)}
+  function rest(step){const cr=(H-1)/2,cc=(W-1)/2;Object.keys(alive).map(Number).sort((a,z)=>{const d=p=>{const c=alive[p].cells;return Math.hypot(c.reduce((s,x)=>s+x[0],0)/c.length-cr,c.reduce((s,x)=>s+x[1],0)/c.length-cc)};return d(a)-d(z)}).forEach((pi,k)=>setTimeout(()=>pop(pi,true),k*step))}
+  function poke(){clearTimeout(idle);idle=setTimeout(()=>rest(140),7000)}
   let down=false;
   ov.onpointerdown=e=>{down=true;ac();at(e);poke();e.preventDefault()};
   ov.onpointermove=e=>{if(down){at(e);poke()}};
   ov.onpointerup=ov.onpointercancel=()=>{down=false};
-  hint.querySelector('button').onclick=e=>{e.stopPropagation();clearTimeout(idle);rest(28)};
+  hint.querySelector('button').onclick=e=>{e.stopPropagation();clearTimeout(idle);rest(90)};
   poke();
   function end(delay){if(finished)return;finished=true;clearTimeout(idle);
-    setTimeout(()=>{ov.remove();hint.animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'}).onfinish=()=>hint.remove();lay.remove();done()},delay)}
+    setTimeout(()=>{ov.remove();hint.animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'}).onfinish=()=>hint.remove();done()},delay)}
 }
 /* ---------- ASMR-финал: все фигуры сливаются в один большой шар, его надувают пальцем, пока он не лопнет ---------- */
 function bigPop(n,done){
