@@ -262,6 +262,8 @@ html,body{background:#000}
 .shgrid a,.shgrid button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:14px;background:#26262C;color:#F4F1EA;font-size:13px;font-weight:600;text-decoration:none}
 .shgrid .ic{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;color:#fff}
 .shtext{background:#141417;border-radius:12px;padding:10px 12px;color:#C9C4D2;font-size:14px;line-height:1.35;margin-top:10px}
+.pickrow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px}.pickrow .boardpick{margin:0}
+#soundGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:14px 0 18px}.stile{background:#141417;border:2px solid #2a2a2f;border-radius:14px;padding:10px 10px 9px;color:#F4F1EA;font-size:15px;font-weight:700;text-align:left}.stile small{display:block;color:var(--muted);font-weight:500;font-size:12px;margin-top:2px}.stile.on{border-color:#F4F1EA;background:#232327}
 .boardpick{display:block;margin:8px auto 0;background:#232327;color:#A9A4B5;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600}.boardpick b{color:#F4F1EA}
 #boardGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 18px}.btile{background:#141417;border:2px solid #2a2a2f;border-radius:14px;padding:8px 6px 6px;color:#A9A4B5;font-size:12px;font-weight:600;display:flex;flex-direction:column;gap:6px;align-items:stretch;min-width:0}.btile span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.btile.on{border-color:#F4F1EA;color:#fff}
 .boardsw{display:flex;flex-wrap:nowrap;gap:3px;justify-content:flex-start;align-items:center;margin-top:6px;color:#8a8396;font-size:12px;white-space:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%;padding:0 2px}.boardsw::-webkit-scrollbar{display:none}.boardsw>:first-child{margin-left:auto}.boardsw>:last-child{margin-right:auto}.boardsw button{flex:none}.boardsw button{background:#232327;color:#A9A4B5;border-radius:9px;padding:4px 7px;font-size:12px;font-weight:600}.boardsw button.on{background:#F4F1EA;color:#1A1A1D}
@@ -296,7 +298,7 @@ body{-webkit-touch-callout:none}
       <button class="ghostbtn" id="btnRules">How to play</button>
       <div style="text-align:center;color:#8a8396;font-size:14px;margin:4px 0">Versions: <a href="index.html" style="color:#9ACD32">Original</a> · <a href="new_v1.html" style="color:#9ACD32">1</a> · <a href="new_v2.html" style="color:#9ACD32">2</a> · <a href="new_v3.html" style="color:#9ACD32">3</a> · <a href="new.html" style="color:#9ACD32">4</a> · <b style="color:#fff">5</b></div>
       <div class="viewsw" id="viewSw"><button data-v="balloons">🎈 Balloons</button><button data-v="fruits">🍓 Fruits</button></div>
-      <button class="boardpick" id="boardPick">Board: <b id="boardName">Holes</b> ›</button>
+      <div class="pickrow"><button class="boardpick" id="boardPick">Board: <b id="boardName">Holes</b> ›</button><button class="boardpick" id="soundPick">Sound: <b id="soundName">Bubble wrap</b> ›</button></div>
       <div class="stats" id="homeStats"></div>
     </div>
   </section>
@@ -365,6 +367,13 @@ body{-webkit-touch-callout:none}
     <p style="color:var(--muted);text-align:center;margin:0 0 16px" id="chText"></p>
     <button class="bigbtn green" id="chGo">Accept challenge</button>
     <button class="ghostbtn" data-close>Not now</button>
+  </div></div>
+
+  <!-- Sound picker -->
+  <div class="modal" id="mSound"><div class="sheet">
+    <h2>Sound</h2><div style="color:var(--muted)">How the balloons pop. Tap to listen</div>
+    <div id="soundGrid"></div>
+    <button class="ghostbtn" data-close>Close</button>
   </div></div>
 
   <!-- Board style picker -->
@@ -737,7 +746,7 @@ function popBalloons(svg,pts,col,S,pi){
   // у каждой фигуры свой тон, у каждого шарика — свой «блоп» (во фруктах — сочный «чвак»); звук идёт с той стороны, где шарик
   const vbw=(svg.viewBox&&svg.viewBox.baseVal&&svg.viewBox.baseVal.width)||1,tone=.82+((pi==null?Math.random()*12:pi)%6)*.085;
   pts.forEach(([cx,cy],i)=>setTimeout(()=>{
-    sfxNow(VIEW==='fruits'&&pi!=null?juicySquish:bubblePop,tone*(1+((i*7)%5)*.045+Math.random()*.03),pts.length>6?.6:.85,Math.max(-.7,Math.min(.7,(cx/vbw)*1.4-.7)));
+    sfxNow(piecePop,tone*(1+((i*7)%5)*.045+Math.random()*.03),pts.length>6?.6:.85,Math.max(-.7,Math.min(.7,(cx/vbw)*1.4-.7)),i,VIEW==='fruits'&&pi!=null);
     if(VIEW==='fruits'&&pi!=null){fruitBurst(lay,pi,cx,cy,S);return}
     popRays(lay,cx,cy,S,col);
     for(let k=0;k<6;k++){const a=k/6*Math.PI*2+Math.random()*.6,dist=S*(.55+Math.random()*.35);
@@ -1128,6 +1137,53 @@ function squeak(){const a=ac();if(!a)return{set(){},stop(){}};
   return{set(v,on){const t=a.currentTime;o.frequency.setTargetAtTime(200+v*700+(Math.random()-.5)*60*v,t,.03);f.frequency.setTargetAtTime(800+v*1700,t,.05);g.gain.setTargetAtTime(on?.02+v*.06:0,t,.04)},
     stop(){try{const t=a.currentTime;g.gain.setTargetAtTime(0,t,.01);o.stop(t+.1);l.stop(t+.1)}catch(e){}}}}
 
+/* Варианты звука лопания. Все — function(a,t,pitch,vol,pan,i): i — номер шарика в фигуре */
+const PENTA=[0,2,4,7,9,12,14,16,19,21];
+function env(a,g,t,peak,att,dec){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+att);g.gain.exponentialRampToValueAtTime(.0008,t+att+dec)}
+function tone(a,out,t,type,f0,f1,dur,peak,att=.002){const o=a.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1&&f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+dur*.6);const g=a.createGain();env(a,g,t,peak,att,dur);o.connect(g);g.connect(out);o.start(t);o.stop(t+att+dur+.02)}
+function nz(a,out,t,dur,type,freq,q,peak,att=.001){const s=a.createBufferSource();s.buffer=noiseBuf(a,dur+.02);const f=a.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;const g=a.createGain();env(a,g,t,peak,att,dur);s.connect(f);f.connect(g);g.connect(out);s.start(t)}
+const SOUNDS={
+ // 1. Блоп — пузырчатая плёнка (текущий)
+ bloop:(a,t,p,v,pan)=>bubblePop(a,t,p,v,pan),
+ // 2. Pop-it — мягкий силиконовый «тап», глуше и плотнее
+ popit:(a,t,p,v,pan)=>{const out=sfxOut(a,pan,.35);tone(a,out,t,'sine',430*p,150*p,.15,.7*v);tone(a,out,t,'triangle',860*p,300*p,.05,.12*v);nz(a,out,t,.03,'lowpass',1100,1,.35*v)},
+ // 3. Капля — «плинк» воды: тон взлетает вверх, много эха
+ drop:(a,t,p,v,pan)=>{const out=sfxOut(a,pan,1.1);const o=a.createOscillator();o.type='sine';o.frequency.setValueAtTime(520*p,t);o.frequency.exponentialRampToValueAtTime(1500*p,t+.03);o.frequency.exponentialRampToValueAtTime(1100*p,t+.12);const g=a.createGain();env(a,g,t,.5*v,.003,.16);o.connect(g);g.connect(out);o.start(t);o.stop(t+.2);nz(a,out,t,.006,'bandpass',3000,1,.15*v)},
+ // 4. Мыльный пузырь — крошечный высокий «пик» и шипение газировки
+ fizz:(a,t,p,v,pan)=>{const out=sfxOut(a,pan,.8);tone(a,out,t,'sine',2600*p,1700*p,.04,.28*v,.001);nz(a,out,t,.22,'highpass',5500,.7,.07*v,.004);for(let k=0;k<3;k++)nz(a,out,t+.02+Math.random()*.08,.004,'bandpass',6000+Math.random()*3000,2,.1*v)},
+ // 5. Маримба — каждый шарик нота, фигура играет мелодию
+ marimba:(a,t,p,v,pan,i=0)=>{const out=sfxOut(a,pan,.5);const base=Math.round((p-.82)/.085)*2;const f=261.6*Math.pow(2,(PENTA[(i+base)%PENTA.length]+12*Math.floor((i+base)/PENTA.length))/12);
+   tone(a,out,t,'sine',f,f,.55,.55*v,.003);tone(a,out,t,'sine',f*4,f*4,.09,.12*v,.001);tone(a,out,t,'sine',f*10,f*10,.03,.04*v,.001);nz(a,out,t,.01,'bandpass',2500,1,.12*v)},
+ // 6. Хрусталь — колокольчик / калимба, звенит и тает
+ glass:(a,t,p,v,pan,i=0)=>{const out=sfxOut(a,pan,1);const base=Math.round((p-.82)/.085)*2;const f=523.3*Math.pow(2,PENTA[(i+base)%PENTA.length]/12);
+   tone(a,out,t,'sine',f,f,.9,.32*v,.002);tone(a,out,t,'sine',f*2.76,f*2.76,.35,.1*v,.001);tone(a,out,t,'sine',f*5.4,f*5.4,.15,.05*v,.001)},
+ // 7. Попкорн — сухой хрусткий «тык», будто лопается зёрнышко
+ popcorn:(a,t,p,v,pan)=>{const out=sfxOut(a,pan,.3);nz(a,out,t,.035,'bandpass',1800*p,1.4,.8*v);tone(a,out,t,'square',300*p,120*p,.03,.06*v);nz(a,out,t+.012,.02,'highpass',4000,.7,.15*v)},
+};
+
+/* ---------- Записи Марины: «пупырка» (16 разных хлопков) и мультяшный «блоп» ---------- */
+const REC={wrap:{url:'assets/sfx/wrap.mp3',slot:.2,n:16},cartoon:{url:'assets/sfx/cartoon.mp3'}};const RECBUF={};
+function loadRec(k){const a=ac();if(!a||!REC[k]||RECBUF[k])return;RECBUF[k]='loading';
+  fetch(REC[k].url).then(r=>r.arrayBuffer()).then(b=>new Promise((res,rej)=>a.decodeAudioData(b,res,rej))).then(buf=>{RECBUF[k]=buf}).catch(()=>{RECBUF[k]=null})}
+function playRec(a,t,k,p,v,pan,i){const buf=RECBUF[k];if(!(buf instanceof AudioBuffer)){loadRec(k);return bubblePop(a,t,p,v,pan)}
+  const s=a.createBufferSource();s.buffer=buf;const out=sfxOut(a,pan,.25);const g=a.createGain();g.gain.value=v*1.1;s.connect(g);g.connect(out);
+  if(k==='wrap'){const n=REC.wrap.n,norm=Math.max(0,Math.min(1,(p-.78)/.62));let idx=Math.round(norm*(n-1)+((i*5)%3-1));idx=Math.max(0,Math.min(n-1,idx));
+    s.playbackRate.value=.97+Math.random()*.06;s.start(t,idx*REC.wrap.slot,REC.wrap.slot)}
+  else{s.playbackRate.value=Math.max(.5,.75+(p-.8)*.9);s.start(t)}}
+SOUNDS.wrap=(a,t,p,v,pan,i)=>playRec(a,t,'wrap',p,v,pan,i);SOUNDS.cartoon=(a,t,p,v,pan,i)=>playRec(a,t,'cartoon',p,v,pan,i);
+const SOUND_NAMES={wrap:'Bubble wrap',cartoon:'Cartoon pop',bloop:'Bloop',popit:'Pop-it',drop:'Droplet',fizz:'Soap bubble',marimba:'Marimba',glass:'Crystal',popcorn:'Popcorn'};
+const SOUND_SUB={wrap:'real recording',cartoon:'real recording',bloop:'juicy & round',popit:'soft silicone',drop:'water drop',fizz:'tiny & fizzy',marimba:'every ball a note',glass:'chime',popcorn:'dry & crunchy'};
+let SND=(()=>{try{return localStorage.getItem('balls.sound')||'wrap'}catch(e){return 'wrap'}})();if(!SOUND_NAMES[SND])SND='wrap';
+function piecePop(a,t,p,v,pan,i,fruit){if(fruit&&SND==='bloop')return juicySquish(a,t,p,v,pan);(SOUNDS[SND]||bubblePop)(a,t,p,v,pan,i||0)}
+window.addEventListener('pointerdown',()=>{if(REC[SND]){loadRec(SND);loadRec('cartoon')}},{passive:true});
+function renderSoundPick(){$('#soundName').textContent=SOUND_NAMES[SND];
+  $('#soundGrid').innerHTML=Object.keys(SOUND_NAMES).map(k=>`<button class="stile${k===SND?' on':''}" data-s="${k}">${SOUND_NAMES[k]}<small>${SOUND_SUB[k]}</small></button>`).join('')}
+function previewSound(tries=0){const a=ac();if(!a)return;if(REC[SND]&&!(RECBUF[SND] instanceof AudioBuffer)&&tries<12){loadRec(SND);setTimeout(()=>previewSound(tries+1),200);return}
+  const t=a.currentTime+.03,tone=.82+Math.random()*.4;for(let i=0;i<5;i++)piecePop(a,t+i*.06,tone*(1+((i*7)%5)*.045),.85,(i-2)*.25,i,false)}
+$('#soundPick').onclick=()=>{renderSoundPick();openM('#mSound')};
+$('#soundGrid').onclick=e=>{const t=e.target.closest('.stile');if(!t)return;SND=t.dataset.s;try{localStorage.setItem('balls.sound',SND)}catch(err){}renderSoundPick();previewSound()};
+renderSoundPick();
+
 /* ---------- ASMR-финал: все фигуры сливаются в один большой шар, его надувают пальцем, пока он не лопнет ---------- */
 function bigPop(n,done){
   const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(reduce){done();return}
@@ -1154,7 +1210,7 @@ function bigPop(n,done){
     if(hold&&lvl>.45&&navigator.vibrate&&Math.random()<.12){try{navigator.vibrate(6)}catch(e){}}
     if(lvl>=1){boom();return}requestAnimationFrame(frame)}
   requestAnimationFrame(frame);
-  function boom(){dead=true;snd.stop();sfxNow(bigBang);ov.style.transform='';try{navigator.vibrate&&navigator.vibrate([25,15,60])}catch(e){}
+  function boom(){dead=true;snd.stop();sfxNow(bigBang);if(REC[SND])sfxNow((a,t)=>playRec(a,t,'cartoon',.55,1,0,0));ov.style.transform='';try{navigator.vibrate&&navigator.vibrate([25,15,60])}catch(e){}
     ball.animate([{transform:ball.style.transform,opacity:1},{transform:'scale(2.3)',opacity:0}],{duration:110,fill:'forwards'});
     $('#bpStr').animate([{opacity:.7},{opacity:0,transform:'translateY(60px)'}],{duration:600,fill:'forwards'});
     ov.querySelector('.bpFlash').animate([{opacity:.85},{opacity:0}],{duration:260,easing:'ease-out'});
