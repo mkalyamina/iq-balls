@@ -262,6 +262,7 @@ html,body{background:#000}
 .shgrid a,.shgrid button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:14px;background:#26262C;color:#F4F1EA;font-size:13px;font-weight:600;text-decoration:none}
 .shgrid .ic{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;color:#fff}
 .shtext{background:#141417;border-radius:12px;padding:10px 12px;color:#C9C4D2;font-size:14px;line-height:1.35;margin-top:10px}
+.pophint{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);transform:translateX(-50%);z-index:71;background:#F4F1EA;color:#1A1A1D;font-weight:800;font-size:16px;border-radius:999px;padding:9px 10px 9px 18px;display:flex;gap:12px;align-items:center;box-shadow:0 6px 18px rgba(0,0,0,.45);white-space:nowrap;opacity:0}.pophint button{background:#1A1A1D;color:#F4F1EA;border-radius:999px;padding:6px 12px;font-weight:700;font-size:14px}
 .pickrow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px}.pickrow .boardpick{margin:0}
 #soundGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:14px 0 18px}.stile{background:#141417;border:2px solid #2a2a2f;border-radius:14px;padding:10px 10px 9px;color:#F4F1EA;font-size:15px;font-weight:700;text-align:left}.stile small{display:block;color:var(--muted);font-weight:500;font-size:12px;margin-top:2px}.stile.on{border-color:#F4F1EA;background:#232327}
 .boardpick{display:block;margin:8px auto 0;background:#232327;color:#A9A4B5;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600}.boardpick b{color:#F4F1EA}
@@ -746,7 +747,7 @@ function popBalloons(svg,pts,col,S,pi){
   // у каждой фигуры свой тон, у каждого шарика — свой «блоп» (во фруктах — сочный «чвак»); звук идёт с той стороны, где шарик
   const vbw=(svg.viewBox&&svg.viewBox.baseVal&&svg.viewBox.baseVal.width)||1,tone=.82+((pi==null?Math.random()*12:pi)%6)*.085;
   pts.forEach(([cx,cy],i)=>setTimeout(()=>{
-    sfxNow(piecePop,tone*(1+((i*7)%5)*.045+Math.random()*.03),pts.length>6?.6:.85,Math.max(-.7,Math.min(.7,(cx/vbw)*1.4-.7)),i,VIEW==='fruits'&&pi!=null);
+    sfxNow(piecePop,tone*(1+(((i*7)+(POPN++))%5)*.045+Math.random()*.03),pts.length>6?.6:.85,Math.max(-.7,Math.min(.7,(cx/vbw)*1.4-.7)),i,VIEW==='fruits'&&pi!=null);
     if(VIEW==='fruits'&&pi!=null){fruitBurst(lay,pi,cx,cy,S);return}
     popRays(lay,cx,cy,S,col);
     for(let k=0;k<6;k++){const a=k/6*Math.PI*2+Math.random()*.6,dist=S*(.55+Math.random()*.35);
@@ -1184,6 +1185,41 @@ $('#soundPick').onclick=()=>{renderSoundPick();openM('#mSound')};
 $('#soundGrid').onclick=e=>{const t=e.target.closest('.stile');if(!t)return;SND=t.dataset.s;try{localStorage.setItem('balls.sound',SND)}catch(err){}renderSoundPick();previewSound()};
 renderSoundPick();
 
+/* ---------- Финал «лопни сама»: после победы шарики остаются на поле, их лопают тапами или проводя пальцем ---------- */
+let POPN=0;
+function popYourself(done){
+  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;const b=$('#board');
+  if(reduce||!b){popAnim(done);return}
+  const balls={};let left=0,finished=false,idle=null;
+  // фигуры «распадаются» на отдельные шарики
+  b.querySelectorAll('.bp').forEach(g=>g.animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'}));
+  const lay=document.createElementNS(NS,'g');b.appendChild(lay);
+  for(let i=0;i<W*H;i++){const pi=G.grid[i];if(pi==null||pi<0)continue;const r=Math.floor(i/W),c=i%W;
+    const g=document.createElementNS(NS,'g');g.style.transformBox='fill-box';g.style.transformOrigin='center';lay.appendChild(g);
+    drawPiece(g,pi,[[r,c]],S);g.animate([{transform:'scale(.9)'},{transform:'scale(1.06)',offset:.6},{transform:'scale(1)'}],{duration:260,delay:(r+c)*12});
+    balls[i]={g,pi,r,c};left++}
+  const ov=document.createElement('div');const rc=b.getBoundingClientRect();
+  ov.style.cssText=`position:fixed;left:${rc.left}px;top:${rc.top}px;width:${rc.width}px;height:${rc.height}px;z-index:70;touch-action:none;cursor:pointer`;document.body.appendChild(ov);
+  const hint=document.createElement('div');hint.className='pophint';hint.innerHTML='🎈 Pop them all! <button>Skip ›</button>';document.body.appendChild(hint);
+  hint.animate([{opacity:0,transform:'translate(-50%,10px)'},{opacity:1,transform:'translate(-50%,0)'}],{duration:250,fill:'forwards'});
+  function pop(i,quiet){const o=balls[i];if(!o)return;delete balls[i];left--;
+    o.g.animate([{opacity:1,transform:'scale(1)'},{opacity:1,transform:'scale(1.15)',offset:.5},{opacity:0,transform:'scale(1.25)'}],{duration:170,fill:'forwards'});
+    popBalloons(b,[[o.c*S+S/2,o.r*S+S/2]],PIECES[o.pi].color,S,o.pi);
+    if(!quiet&&navigator.vibrate){try{navigator.vibrate(8)}catch(e){}}
+    if(left<=0)end(450)}
+  function at(e){const x=e.clientX-rc.left,y=e.clientY-rc.top,cs=rc.width/W;const c=Math.floor(x/cs),r=Math.floor(y/cs);
+    if(r<0||c<0||r>=H||c>=W)return;const dx=x-(c+.5)*cs,dy=y-(r+.5)*cs;if(dx*dx+dy*dy<(cs*.5)*(cs*.5))pop(r*W+c)}
+  function rest(step){Object.keys(balls).map(Number).sort((a,z)=>{const A=balls[a],Z=balls[z];return (A.r+A.c)-(Z.r+Z.c)}).forEach((i,k)=>setTimeout(()=>pop(i,true),k*step))}
+  function poke(){clearTimeout(idle);idle=setTimeout(()=>rest(55),7000)}
+  let down=false;
+  ov.onpointerdown=e=>{down=true;ac();at(e);poke();e.preventDefault()};
+  ov.onpointermove=e=>{if(down){at(e);poke()}};
+  ov.onpointerup=ov.onpointercancel=()=>{down=false};
+  hint.querySelector('button').onclick=e=>{e.stopPropagation();clearTimeout(idle);rest(28)};
+  poke();
+  function end(delay){if(finished)return;finished=true;clearTimeout(idle);
+    setTimeout(()=>{ov.remove();hint.animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'}).onfinish=()=>hint.remove();lay.remove();done()},delay)}
+}
 /* ---------- ASMR-финал: все фигуры сливаются в один большой шар, его надувают пальцем, пока он не лопнет ---------- */
 function bigPop(n,done){
   const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(reduce){done();return}
@@ -1266,10 +1302,10 @@ function checkWin(){if(G.grid.includes(-1))return;G.done=true;stopTimer();
   const secs=Math.max(1,Math.round(G.used/1000)),wc=$('#winChal');wc.className='';wc.style.display='none';let reply=false;
   if(CHAL&&CHAL.n===n){wc.style.display='block';if(secs<CHAL.t){wc.className='win';wc.textContent=`You won! 🏆 ${fmt(secs*1000)} vs ${fmt(CHAL.t*1000)}`;reply=true}else if(secs===CHAL.t){wc.textContent=`A tie! ${fmt(secs*1000)} each`}else{wc.className='lose';wc.textContent=`Your friend wins by ${fmt((secs-CHAL.t)*1000)}. Try again?`}}
   $('#winShare').textContent=reply?'🏆 Send it back':'🏆 Challenge a friend';$('#winShare').onclick=()=>openShare(n,secs,reply);
-  popAnim(()=>bigPop(n,()=>{openM('#mWin');
+  popYourself(()=>{openM('#mWin');
     // заработанные шарики надуваются по очереди
     [...document.querySelectorAll('#winStars .wb.on')].forEach((b,i)=>inflate(b,350+i*260));
-    [...document.querySelectorAll('#winStars .wb:not(.on)')].forEach(b=>b.animate([{opacity:0},{opacity:1}],{duration:300,delay:350+stars*260,fill:'backwards'}))}))}
+    [...document.querySelectorAll('#winStars .wb:not(.on)')].forEach(b=>b.animate([{opacity:0},{opacity:1}],{duration:300,delay:350+stars*260,fill:'backwards'}))})}
 // звезда для окна победы (on — золотая, иначе — серая), как звёзды на карте уровней
 function balloonIcon(on){
   const pts=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?12.5:27;pts.push((30+r*Math.cos(a)).toFixed(1)+','+(38+r*Math.sin(a)).toFixed(1))}
