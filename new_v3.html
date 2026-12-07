@@ -262,6 +262,10 @@ html,body{background:#000}
 .shgrid a,.shgrid button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:14px;background:#26262C;color:#F4F1EA;font-size:13px;font-weight:600;text-decoration:none}
 .shgrid .ic{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;color:#fff}
 .shtext{background:#141417;border-radius:12px;padding:10px 12px;color:#C9C4D2;font-size:14px;line-height:1.35;margin-top:10px}
+#splash{position:fixed;inset:0;z-index:85;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,rgba(40,40,48,.97),rgba(0,0,0,.99));cursor:pointer;-webkit-user-select:none;user-select:none}
+#splash .splogo{display:flex;font-weight:900;font-size:min(23vw,118px);letter-spacing:-.02em;line-height:1}#splash .splogo span{display:inline-block;text-shadow:0 6px 0 rgba(0,0,0,.4);transform-origin:50% 80%}
+#splash .spsub{color:#F4F1EA;font-weight:800;font-size:22px;margin-top:14px}#splash .sprew{color:#FFD84A;font-weight:900;font-size:30px;margin-top:8px}#splash .sptap{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 40px);color:var(--muted);font-size:14px}
+.wreward{color:#FFD84A;font-weight:900;font-size:22px;text-align:center;margin:0 0 8px}
 .pophint{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);transform:translateX(-50%);z-index:71;background:#F4F1EA;color:#1A1A1D;font-weight:800;font-size:16px;border-radius:999px;padding:9px 10px 9px 18px;display:flex;gap:12px;align-items:center;box-shadow:0 6px 18px rgba(0,0,0,.45);white-space:nowrap;opacity:0}.pophint button{background:#1A1A1D;color:#F4F1EA;border-radius:999px;padding:6px 12px;font-weight:700;font-size:14px}
 .pickrow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px}.pickrow .boardpick{margin:0}
 #soundGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:14px 0 18px}.stile{background:#141417;border:2px solid #2a2a2f;border-radius:14px;padding:10px 10px 9px;color:#F4F1EA;font-size:15px;font-weight:700;text-align:left}.stile small{display:block;color:var(--muted);font-weight:500;font-size:12px;margin-top:2px}.stile.on{border-color:#F4F1EA;background:#232327}
@@ -288,7 +292,7 @@ body{-webkit-touch-callout:none}
 
   <!-- HOME -->
   <section class="screen on" id="home">
-    <div class="homehead"><div></div><button class="wallet" data-shop>💡 <span class="wcnt">3</span><span class="plus">+</span></button></div>
+    <div class="homehead"><div></div><button class="wallet" data-shop>🎈 <span class="wcnt">50</span><span class="plus">+</span></button></div>
     <div class="logo"><h1 class="puff"><span style="color:#9BC21C">P</span><span style="color:#F2A01C">u</span><span style="color:#E5372E">f</span><span style="color:#FF5DB1">f</span><span style="color:#7A2E8E">i</span><span style="color:#1E9BE8">t</span></h1><p>Logic Puzzle · new pieces, version 3</p></div>
     <div class="homemid">
       <svg id="heroSvg" style="height:min(46vh,380px);background:#2A2A2E;border-radius:18px;padding:8px;box-shadow:0 6px 0 #0d0d0f"></svg>
@@ -306,7 +310,7 @@ body{-webkit-touch-callout:none}
 
   <!-- MAP -->
   <section class="screen" id="map">
-    <div class="topbar"><button class="iconbtn" data-go="home">‹</button><div class="title">Level map</div><button class="wallet" data-shop>💡 <span class="wcnt">3</span><span class="plus">+</span></button></div>
+    <div class="topbar"><button class="iconbtn" data-go="home">‹</button><div class="title">Level map</div><button class="wallet" data-shop>🎈 <span class="wcnt">50</span><span class="plus">+</span></button></div>
     <div class="mapscroll" id="mapScroll"></div>
   </section>
 
@@ -407,30 +411,30 @@ body{-webkit-touch-callout:none}
 
   <!-- Out of hints -->
   <div class="modal" id="mNoHints"><div class="sheet">
-    <div class="sheethead"><div id="nhMascot"></div><div class="bubble left"><b style="color:var(--ink);font-size:24px;display:block">You’re out of hints</b>Watch an ad to get one more</div></div>
-    <button class="bigbtn green" id="nhAd">▶ Watch ad · +1 💡</button>
-    <button class="ghostbtn" id="nhShop">Buy hints</button>
+    <div class="sheethead"><div id="nhMascot"></div><div class="bubble left"><b style="color:var(--ink);font-size:24px;display:block">Not enough balloons</b>A hint costs 10 🎈. Watch an ad for a free one</div></div>
+    <button class="bigbtn green" id="nhAd">▶ Watch ad · free hint</button>
+    <button class="ghostbtn" id="nhShop">Get balloons</button>
     <button class="ghostbtn" data-close>No thanks</button>
   </div></div>
 
   <!-- Shop -->
   <div class="modal" id="mShop"><div class="sheet">
-    <div class="sheethead"><div id="shopMascot"></div><div class="bubble left"><b style="color:var(--ink);font-size:24px;display:block">Hints</b>You have: <b class="wcnt">3</b> 💡</div></div>
-    <div class="pack"><span class="ic">▶</span><div><b>+1 hint</b><small>for watching an ad</small></div><button data-buy="ad">Watch</button></div>
-    <div class="pack"><span class="ic">💡</span><div><b>5 hints</b><small>small pack</small></div><button data-buy="5">€0.99</button></div>
-    <div class="pack best"><span class="ic">💡</span><div><b>20 hints</b><small>save 40%</small></div><button data-buy="20">€2.99</button></div>
-    <div class="pack"><span class="ic">🚫</span><div><b>No ads</b><small>+10 hints, skip levels with no ads</small></div><button data-buy="noads">€4.99</button></div>
+    <div class="sheethead"><div id="shopMascot"></div><div class="bubble left"><b style="color:var(--ink);font-size:24px;display:block">Balloons</b>You have: <b class="wcnt">50</b> 🎈 · a hint costs 10 🎈</div></div>
+    <div class="pack"><span class="ic">▶</span><div><b>+15 🎈</b><small>for watching an ad</small></div><button data-buy="ad">Watch</button></div>
+    <div class="pack"><span class="ic">🎈</span><div><b>50 balloons</b><small>small pack</small></div><button data-buy="50">€0.99</button></div>
+    <div class="pack best"><span class="ic">🎈</span><div><b>200 balloons</b><small>save 40%</small></div><button data-buy="200">€2.99</button></div>
+    <div class="pack"><span class="ic">🚫</span><div><b>No ads</b><small>+100 🎈, skip levels with no ads</small></div><button data-buy="noads">€4.99</button></div>
     <div class="note">Prototype: purchases and ads are simulated. The iOS app will use StoreKit 2 and AdMob.</div>
     <button class="ghostbtn" data-close>Close</button>
   </div></div>
 
   <!-- Win -->
   <div class="modal" id="mWin"><div class="sheet">
-    <div class="wintitle">Puffit</div>
-    <div class="sheethead"><div id="winMascot"></div><div class="bubble left" id="winBubble">Great!</div></div>
+        <div class="sheethead"><div id="winMascot"></div><div class="bubble left" id="winBubble">Great!</div></div>
     <div id="winCat" style="color:var(--muted)">Starter · Level 1</div>
     <h2>Solved!</h2>
     <div class="winballs" id="winStars"></div>
+    <div class="wreward" id="winReward"></div>
     <div class="res"><div><b id="winTime">0:00</b>time</div><div><b id="winMoves">0</b>moves</div><div><b id="winStreak">1</b>in a row 🔥</div></div>
     <div id="winChal"></div>
     <button class="bigbtn green" id="winNext">Next</button>
@@ -478,6 +482,7 @@ const NS='http://www.w3.org/2000/svg';
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let S0=store.get('balls.newpieces.ver3',null)||{done:{},skipped:{},hints:3,streak:0,noads:false};
 const save=()=>store.set('balls.newpieces.ver3',S0);
+if(S0.balls==null){S0.balls=20+(S0.hints||0)*10;save()}
 
 /* ---------- геометрия ---------- */
 function norm(cells){const mr=Math.min(...cells.map(c=>c[0])),mc=Math.min(...cells.map(c=>c[1]));return cells.map(([r,c])=>[r-mr,c-mc]).sort((a,b)=>a[0]-b[0]||a[1]-b[1])}
@@ -697,7 +702,7 @@ const passed=n=>isDone(n)||isSkipped(n);
 function unlocked(n){return n===1||passed(n-1)||passed(n)}
 function currentLevel(){const l=LEVELS.find(l=>!passed(l.n)&&unlocked(l.n));return l?l.n:1}
 const totalStars=()=>Object.values(S0.done).reduce((a,b)=>a+b,0);
-function refreshWallet(){document.querySelectorAll('.wcnt').forEach(e=>e.textContent=S0.hints)}
+function refreshWallet(){document.querySelectorAll('.wcnt').forEach(e=>e.textContent=S0.balls)}
 
 /* ---------- HOME ---------- */
 function renderHome(){
@@ -1019,15 +1024,15 @@ $('#gBack').onclick=()=>{if(TUT){TUT=null;$('#tut').classList.remove('on');stopH
 /* ---------- Бусик: помощь ---------- */
 $('#gMascot').onclick=()=>{if(G.done)return;hideNudge();pauseTimer();
   $('#helpMascot').innerHTML=mascot('think',96);
-  $('#hHintR').textContent=S0.hints?`${S0.hints} left`:'▶ ad';
+  $('#hHintR').textContent=S0.balls>=HINT_COST?`${HINT_COST} 🎈`:'▶ ad';
   $('#hSkip').querySelector('.r').textContent=S0.noads?'free':'▶ ad';
   openM('#mHelp')};
-$('#hHint').onclick=()=>{if(S0.hints>0){closeAll();startHintPick('wallet')}else{$('#nhMascot').innerHTML=mascot('sad',90);openM('#mNoHints')}};
+$('#hHint').onclick=()=>{if(S0.balls>=HINT_COST){closeAll();startHintPick('wallet')}else{$('#nhMascot').innerHTML=mascot('sad',90);openM('#mNoHints')}};
 $('#hSkip').onclick=()=>withAd(()=>skipLevel());
 $('#hRestart').onclick=()=>startLevel(G.L.n);
 $('#hTut').onclick=()=>{closeAll();tutStart()};
 $('#nhAd').onclick=()=>showAd(()=>{closeAll();startHintPick('ad')});
-$('#hintCancel').onclick=()=>{const paid=G.hintPick;endHintPick();if(paid==='ad'){S0.hints++;save();refreshWallet();toast('Hint saved for later')}};
+$('#hintCancel').onclick=()=>{const paid=G.hintPick;endHintPick();if(paid==='ad'){S0.balls+=HINT_COST;save();refreshWallet();toast(`Saved as +${HINT_COST} 🎈`)}};
 $('#nhShop').onclick=()=>openShop();
 
 /* Hint: игрок сам выбирает фигуру */
@@ -1060,7 +1065,7 @@ function startHintPick(paid){
 function endHintPick(){G.hintPick=null;$('#hintBar').classList.remove('on');$('#game').classList.remove('picking');render();resumeTimer()}
 function pickHint(pi){
   if(isRightNow(pi)){toast('This piece is already in place — pick another');return}
-  const paid=G.hintPick;if(paid==='wallet'){S0.hints--;save();refreshWallet()}
+  const paid=G.hintPick;if(paid==='wallet'){S0.balls-=HINT_COST;save();refreshWallet()}
   G.hintPick=null;$('#hintBar').classList.remove('on');$('#game').classList.remove('picking');
   useHint(pi);resumeTimer();
 }
@@ -1086,8 +1091,8 @@ function showAd(onReward){pauseTimer();const ad=$('#ad');ad.classList.add('on');
   $('#adClose').onclick=()=>{ad.classList.remove('on');onReward()}}
 function openShop(){pauseTimer();$('#shopMascot').innerHTML=mascot('happy',90);refreshWallet();openM('#mShop')}
 document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const k=b.dataset.buy;
-  if(k==='ad'){showAd(()=>{S0.hints++;save();refreshWallet();openShop();toast('+1 hint')});return}
-  if(k==='noads'){S0.noads=true;S0.hints+=10}else S0.hints+=+k;save();refreshWallet();toast('Test purchase: done ✓')});
+  if(k==='ad'){showAd(()=>{S0.balls+=15;save();refreshWallet();openShop();toast('+15 🎈')});return}
+  if(k==='noads'){S0.noads=true;S0.balls+=100}else S0.balls+=+k;save();refreshWallet();toast('Test purchase: done ✓')});
 
 /* ---------- победа / проигрыш ---------- */
 /* ---------- ASMR-звуки: всё синтезируется в WebAudio, без файлов ---------- */
@@ -1185,6 +1190,28 @@ $('#soundPick').onclick=()=>{renderSoundPick();openM('#mSound')};
 $('#soundGrid').onclick=e=>{const t=e.target.closest('.stile');if(!t)return;SND=t.dataset.s;try{localStorage.setItem('balls.sound',SND)}catch(err){}renderSoundPick();previewSound()};
 renderSoundPick();
 
+/* ---------- Заставка «Puffit» после победы: буквы надуваются по одной со звуком ---------- */
+function showSplash(n,reward,done){
+  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(reduce){done();return}
+  const cols=['#9BC21C','#F2A01C','#E5372E','#FF5DB1','#7A2E8E','#1E9BE8'];
+  const sp=document.createElement('div');sp.id='splash';
+  sp.innerHTML=`<div class="splogo">${'Puffit'.split('').map((ch,i)=>`<span style="color:${cols[i]}">${ch}</span>`).join('')}</div><div class="spsub">Level ${n} solved!</div>${reward?`<div class="sprew">+${reward} 🎈</div>`:''}<div class="sptap">tap to continue</div>`;
+  document.body.appendChild(sp);let gone=false;
+  sp.animate([{opacity:0},{opacity:1}],{duration:200,fill:'forwards'});
+  [...sp.querySelectorAll('.splogo span')].forEach((el,i)=>{el.animate([{transform:'scale(.1,.15)',opacity:0},{transform:'scale(.5,.6)',opacity:1,offset:.15},{transform:'scale(1.22,1.1)',offset:.5},{transform:'scale(.92,.97)',offset:.72},{transform:'scale(1.04,1.01)',offset:.86},{transform:'scale(1)'}],{duration:620,delay:120+i*110,easing:'ease-out',fill:'backwards'});
+    setTimeout(()=>{if(!gone)sfxNow(typeof piecePop==='function'?piecePop:bubblePop,.82+i*.11,.8,(i-2.5)*.22,i,false)},170+i*110);
+    el.animate([{transform:'translateY(0)'},{transform:'translateY(-6px)'},{transform:'translateY(0)'}],{duration:1600,delay:900+i*90,iterations:Infinity,easing:'ease-in-out'})});
+  [...sp.querySelectorAll('.spsub,.sprew')].forEach((el,i)=>el.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}],{duration:300,delay:820+i*160,fill:'backwards'}));
+  sp.querySelector('.sptap').animate([{opacity:0},{opacity:.6}],{duration:400,delay:1500,fill:'backwards'});
+  function go(){if(gone)return;gone=true;clearTimeout(tm);const a=sp.animate([{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-30px)'}],{duration:320,fill:'forwards'});a.onfinish=()=>{sp.remove();done()}}
+  const tm=setTimeout(go,2600);sp.onclick=()=>{if(performance.now()-t0>500)go()};const t0=performance.now()}
+
+/* ---------- Шарики 🎈 — внутриигровая валюта ---------- */
+const HINT_COST=10;
+function myRid(){if(!S0.rid){S0.rid=Math.random().toString(36).slice(2,9);save()}return S0.rid}
+// пришёл по ссылке друга — подарок новичку (бонус пригласившему нужен сервер)
+(()=>{try{const r=new URLSearchParams(location.search).get('r');if(r&&r!==S0.rid&&!S0.refFrom){S0.refFrom=r;S0.balls=(S0.balls||0)+20;save();refreshWallet();setTimeout(()=>toast('Welcome gift from your friend: +20 🎈'),1600)}}catch(e){}})();
+
 /* ---------- Финал «лопни сама»: после победы шарики остаются на поле, их лопают тапами или проводя пальцем ---------- */
 let POPN=0;
 function popYourself(done){
@@ -1263,9 +1290,9 @@ const PAGE_FILE='new_v3.html';
 const SHARE_BASE=/github\.io$/.test(location.hostname)?location.origin+location.pathname.replace(/[^/]*$/,''):'https://mkalyamina.github.io/iq-balls/';
 let CHAL=(()=>{try{const q=new URLSearchParams(location.search).get('c')||((location.hash.match(/^#c(\d+-\d+)$/)||[])[1])||'';const m=q.match(/^(\d+)-(\d+)$/);
   if(!m)return null;const n=+m[1],t=+m[2];return n>=1&&n<=LEVELS.length&&t>0&&t<36000?{n,t}:null}catch(e){return null}})();
-function chalUrl(n,secs){return SHARE_BASE+PAGE_FILE+'?c='+n+'-'+secs}
+function chalUrl(n,secs){return SHARE_BASE+PAGE_FILE+'?c='+n+'-'+secs+'&r='+myRid()}
 function openShare(n,secs,reply){const url=chalUrl(n,secs),
-  text=reply?`I beat your time on Puffit level ${n}: ${fmt(secs*1000)} 🎈 Your move!`:`I solved Puffit level ${n} in ${fmt(secs*1000)} 🎈 Can you beat me?`,E=encodeURIComponent;
+  text=reply?`I beat your time on Puffit level ${n}: ${fmt(secs*1000)} 🎈 Your move!`:`I solved Puffit level ${n} in ${fmt(secs*1000)} 🎈 Can you beat me? You get +20 🎈 as a gift`,E=encodeURIComponent;
   $('#shText').textContent=text+' '+url;
   const nat=$('#shNative');nat.style.display=navigator.share?'':'none';
   nat.onclick=()=>{navigator.share({title:'Puffit: Logic Puzzle',text,url}).catch(()=>{})};
@@ -1284,21 +1311,21 @@ function openChal(){if(!CHAL)return;$('#chTitle').textContent='Level '+CHAL.n;
 setTimeout(()=>{if(CHAL)openChal()},700);
 
 function checkWin(){if(G.grid.includes(-1))return;G.done=true;stopTimer();
-  const stars=G.hints===0?3:G.hints===1?2:1;const n=G.L.n;S0.done[n]=Math.max(S0.done[n]||0,stars);delete S0.skipped[n];S0.streak++;save();
+  const stars=G.hints===0?3:G.hints===1?2:1;const n=G.L.n;const prevStars=S0.done[n]||0;const reward=prevStars?Math.max(0,stars-prevStars)*3:2+stars*3;S0.balls=(S0.balls||0)+reward;S0.done[n]=Math.max(S0.done[n]||0,stars);delete S0.skipped[n];S0.streak++;save();
   
   
   $('#winBubble').textContent=S0.streak>=3&&S0.streak%3===0?`${S0.streak} levels in a row! You’re on fire 🔥`:stars===3?pick(PRAISE_NOHINT.concat(PRAISE)):pick(PRAISE);
-  $('#winCat').textContent=CATS.find(c=>c.id===G.L.cat).name+' · Level '+n;
+  $('#winCat').textContent='Level '+n;$('#winReward').textContent=reward?`+${reward} 🎈`:'';refreshWallet();
   $('#winStars').innerHTML=[1,2,3].map(i=>balloonIcon(i<=stars)).join('');
   $('#winTime').textContent=fmt(G.used);$('#winMoves').textContent=G.moves;$('#winStreak').textContent=S0.streak;
   $('#winNext').style.display=n<LEVELS.length?'':'none';
   const secs=Math.max(1,Math.round(G.used/1000)),wc=$('#winChal');wc.className='';wc.style.display='none';let reply=false;
   if(CHAL&&CHAL.n===n){wc.style.display='block';if(secs<CHAL.t){wc.className='win';wc.textContent=`You won! 🏆 ${fmt(secs*1000)} vs ${fmt(CHAL.t*1000)}`;reply=true}else if(secs===CHAL.t){wc.textContent=`A tie! ${fmt(secs*1000)} each`}else{wc.className='lose';wc.textContent=`Your friend wins by ${fmt((secs-CHAL.t)*1000)}. Try again?`}}
   $('#winShare').textContent=reply?'🏆 Send it back':'🏆 Challenge a friend';$('#winShare').onclick=()=>openShare(n,secs,reply);
-  popYourself(()=>{openM('#mWin');
+  popYourself(()=>showSplash(n,reward,()=>{openM('#mWin');
     // заработанные шарики надуваются по очереди
     [...document.querySelectorAll('#winStars .wb.on')].forEach((b,i)=>inflate(b,350+i*260));
-    [...document.querySelectorAll('#winStars .wb:not(.on)')].forEach(b=>b.animate([{opacity:0},{opacity:1}],{duration:300,delay:350+stars*260,fill:'backwards'}))})}
+    [...document.querySelectorAll('#winStars .wb:not(.on)')].forEach(b=>b.animate([{opacity:0},{opacity:1}],{duration:300,delay:350+stars*260,fill:'backwards'}))}))}
 // звезда для окна победы (on — золотая, иначе — серая), как звёзды на карте уровней
 function balloonIcon(on){
   const pts=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?12.5:27;pts.push((30+r*Math.cos(a)).toFixed(1)+','+(38+r*Math.sin(a)).toFixed(1))}
